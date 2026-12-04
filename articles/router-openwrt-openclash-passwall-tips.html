@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="顺着家庭全屋透明网关演进脉络，深入剖析OpenWrt软路由部署OpenClash（Meta内核）、Nikki与Passwall时的国内CDN绕行大坑、规则集瘦身与DNS防环路黄金架构。">
+  <meta name="keywords" content="软路由分流设计,防止国内CDN走代理,精简规则集防卡顿,全屋透明加速架构,网关稳定性调优">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/router-openwrt-openclash-passwall-tips.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计", "description": "顺着家庭全屋透明网关演进脉络，深入剖析OpenWrt软路由部署OpenClash（Meta内核）、Nikki与Passwall时的国内CDN绕行大坑、规则集瘦身与DNS防环路黄金架构。", "keywords": "软路由分流设计,防止国内CDN走代理,精简规则集防卡顿,全屋透明加速架构,网关稳定性调优", "articleSection": "Clash Meta教程", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/router-openwrt-openclash-passwall-tips.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计", "item": "https://ifeiniao.xyz/articles/router-openwrt-openclash-passwall-tips.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "飞鸟vpn的订阅链接可以直接粘进 OpenClash 和 Passwall 的订阅栏自动更新吗？", "acceptedAnswer": {"@type": "Answer", "text": "100%原生兼容！OpenClash直接粘贴飞鸟vpn标准Clash Meta订阅链接开启每日凌晨自动更新；Passwall直接粘贴通用订阅链接即可一键拉取全部IEPL节点。"}}, {"@type": "Question", "name": "旁路由开启LAN口「IP动态伪装（SNAT）」有什么利弊？", "acceptedAnswer": {"@type": "Answer", "text": "开启SNAT兼容性最好（任何品牌主路由都能正常回包不断流），唯一小缺点是OpenClash面板里看到的局域网来源IP全显示成主路由IP；若主路由支持静态路由且无ICMP重定向丢包则可关SNAT实现按设备源IP分流。"}}, {"@type": "Question", "name": "为什么软路由后台自己的「检查更新」点不动，但局域网电脑都能翻墙？", "acceptedAnswer": {"@type": "Answer", "text": "因为软路由插件有时设置了「仅代理局域网设备流量、不代理路由器本机自身流量（防本机环路）」；只需保持默认或临时开启路由器本机代理即可拉取规则更新。"}}, {"@type": "Question", "name": "长假全家出门旅游前软路由需要关机吗？", "acceptedAnswer": {"@type": "Answer", "text": "采用「主路由+旁路由按需指向」架构的最大好处就在这儿：平时低功耗N100仅6瓦电全年不关也没事，哪怕真关掉了旁路由，家里的安防摄像头和智能冰箱因为连在主路由上，依然100%在线正常工作！"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=Clash Meta教程">返回分类：Clash Meta教程</a></li>
+    </ul>
+    <h1 class="page-title">家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计</h1>
+    <div class="page-meta">
+      <span class="tag">Clash Meta教程</span>
+      <span>专题编号：#28</span>
+      <span>关联词：软路由分流设计 · 防止国内CDN走代理 · 精简规则集防卡顿 · 全屋透明加速架构 · 网关稳定性调优</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>顺着极客家庭网络从「每台手机电脑各自装客户端」向「全屋连上Wi-Fi零配置透明加速」的演进脉络看去：买一台双网口N100小主机刷上OpenWrt，装上大名鼎鼎的 **OpenClash、Nikki（Mihomo TProxy）或 Passwall**，看似一步踏入了全屋自由的天堂；可现实中多少人的软路由却搞成了「家庭断网制造机」——老婆刷抖音直播卡成PPT抱怨、孩子上网课延迟飙升、电视看国内爱奇艺居然提示您在海外地区无法播放！想让软路由真正做到全家老小零抱怨、稳跑一整年不重启，核心秘诀不在做加法，而在 **「旁路由解耦 + 极致精简规则 + 严防国内CDN误入隧道」**！</p>
+    </div>
+
+    <section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-1">常见反模式警示：为什么很多人的家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计越调越慢？</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>把OpenWrt旁路由的LAN口防火墙「IP动态伪装（Masquerade）」乱关或主副路由互指网关环路</strong>：旁路由的默认网关必须严格指向主路由 `.1`（千万别把主路由的网关也指回旁路由 `.2` 造成局域网广播风暴死机）！且单臂旁路由通常需视主路由型号开启LAN口动态伪装以防非对称路由丢包。</li>
+<li><strong>在只有256MB内存的百元硬路由上硬塞OpenClash完整版把闪存和内存撑爆死机</strong>：小内存硬路由请使用极度轻量的 `Passwall（选Sing-box/Xray分流）` 或 `ShadowSocksR Plus+ / HomeProxy`，大于512MB~1GB内存的ARM/x86设备再上功能全开的OpenClash！</li>
+<li><strong>软路由开启了IPv6透明代理却没配好国内IPv6绕过导致PT站和国内网速全崩</strong>：家庭软路由最稳妥的工程建议：在代理插件内部彻底关闭接管IPv6（仅代理IPv4跨境流量），省去99%莫名其妙的网关断流故障。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="GUIDE">
+  <h2 id="mod-2">手把手调校流程：在主流客户端中正确落地家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/ios.html">iOS端安全获取与配置教程</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>第一步：在OpenClash中强制切换启用Meta（Mihomo）内核</strong><p>进入OpenWrt后台 `服务 -> OpenClash -> 全局设置 -> 版本更新`（或模式设置），确认勾选启用 **Meta 内核**（原版旧Dev/TUN内核早已停更不支持新协议与MRS二进制集），转发模式推荐 `Fake-IP（增强）+ TProxy/TUN混合` 或开启Sniffer的 `Redir-Host`。</p></li>
+<li class="step-item"><strong>第二步：用DHCP静态分配只给需要的设备下发旁路由网关</strong><p>主路由器（如192.168.1.1）正常负责PPPoE拨号与全屋Wi-Fi，软路由设静态IP `192.168.1.2` 关闭自身DHCP：只把你的开发主机、Apple TV盒子的网关与DNS设为 `192.168.1.2`，家里米家IoT设备与老人手机继续走 `.1` 直连，稳如泰山！</p></li>
+<li class="step-item"><strong>第三步：砍掉软路由上的巨型AdGuardHome套娃与十万行去广告表</strong><p>90%的软路由DNS卡顿死锁都是因为搞了「MosDNS套AdGuardHome再套OpenClash三层俄罗斯套娃」！切忌在网关搞三四层DNS转发环路，直接用Mihomo自身强大的 `nameserver-policy` 分流DNS一层搞定最快最稳！</p></li>
+<li class="step-item"><strong>第四步：开启绕过中国大陆IP内核级防漏锁与NTP放行</strong><p>在OpenClash「模式设置 / 访问控制」中勾选 **「绕过中国大陆 IP（China IP Route内核层直接放行）」**！这一步通过Linux内核 `ipset / nftset` 直接在网卡最底层把国内全部IP段短路直出，连代理进程都不进，国内测速100%跑满千兆且零误伤国内视频版权！</p></li></ol><p>下方展示专治「软路由出门切5G断网」与「国内视频/智能家居抽风」的网关级 Mihomo 核心覆写黄金参数：</p><pre><code># 软路由网关专用 Mihomo 稳定优先配置片段：
+find-process-mode: off          # 网关转发非本机进程，必关此项省CPU！
+unified-delay: true
+tcp-concurrent: true
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP: { ports: [80, 8080-8880] }
+    TLS: { ports: [443, 8443] }
+
+dns:
+  enable: true
+  ipv6: false
+  # 家庭网关妙招：将国内大厂与智能家居域名加入 fake-ip-filter 拿真实国内CDN IP，出门切5G不断网！
+  fake-ip-filter:
+    - &quot;*.lan&quot;
+    - &quot;+.mi.com&quot;
+    - &quot;+.xiaomi.com&quot;
+    - &quot;+.qq.com&quot;
+    - &quot;+.weixin.qq.com&quot;
+    - &quot;+.bilibili.com&quot;
+    - &quot;+.iqiyi.com&quot;
+    - &quot;geosite:cn&quot;</code></pre><p>看最后一行绝杀技 `- "geosite:cn"` 放进 `fake-ip-filter`！这意味着所有中国国内网站全部返回真实运营商CDN IP直接从内核旁路直出（出门切5G微信抖音0秒无缝不断），而所有海外网站继续享受Fake-IP零污染秒开——一举两得堪称完美！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-3">架构方案横评：家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计在延迟、吞吐与维护成本上的取舍</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>主流OpenWrt科学插件</th><th>底层推荐核心</th><th>内存与算力门槛</th><th>最擅长家庭部署定位</th></tr></thead><tbody><tr><td>OpenClash / Nikki</td><td>Mihomo (Clash Meta)</td><td>建议 &gt;= 512MB RAM (x86绝配)</td><td>★★★★★ 策略组精细、直接复用飞鸟Clash订阅</td></tr>
+<tr><td>HomeProxy (ImmortalWrt)</td><td>Sing-box 原生官方内核</td><td>极轻 (~40MB RAM 即可飞奔)</td><td>★★★★★ 现代原生nftables、SRS极省内存</td></tr>
+<tr><td>Passwall / Passwall 2</td><td>Xray + Sing-box 分流</td><td>中等 (~256MB RAM 流畅)</td><td>★★★★☆ 按TCP/UDP节点分离灵活度高</td></tr>
+<tr><td>三层DNS插件疯狂套娃</td><td>多进程反复本地转发</td><td>高延迟易死锁</td><td>✕ 极易出故障，强烈不推荐新手模仿</td></tr></tbody></table></div><p>x86小主机配 `OpenClash (Meta内核) / Nikki`，现代ImmortalWrt硬路由配 `HomeProxy (Sing-box)`，这两套是目前最稳健的家庭网关双璧。</p>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-4">体系化认知：家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计在现代代理链路中的角色定位</h2>
+  <p>一套真正达到「妻儿满意级（Wife Approval Factor 100%）」的家庭透明网关黄金标准是：**①物理拓扑采用「硬路由主拨号 + 软路由做按需旁路由」**（只把你自己的电脑、Apple TV和需要的手机手动或按DHCP标签指向旁路由，老人小孩智能家居直连硬路由永不断网）；</p><p>**②内核必须切换为现代 Mihomo（Meta）或 Sing-box**；**③DNS模式在全屋复杂终端下合理配置 `fake-ip-filter`（或采用无出门断网后遗症的 `Redir-Host + 分流DNS` 现代嗅探方案）**！</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-5">技术链路追踪：从请求发起至加密回传看懂家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计</h2>
+  <p>重点拆解那个经典的「孩子连着软路由出门进电梯切5G断网一分钟」难题：当软路由启用Fake-IP且未缩短TTL时，手机微信和浏览器缓存了 `198.18.x.x` 这个只有家里软路由才懂的假IP；走出家门切到移动5G基站时，5G基站根本不认识 `198.18.x.x` 自然当场断网！</p><p>破解之道有两种：要么在软路由Mihomo开启 **精准 `sniffer` 域名嗅探配合 `redir-host`（真实IP解析分流，出门切5G零断流无缝衔接！）**，要么在Fake-IP模式下配齐国内全量域名 `fake-ip-filter` 让国内App永远拿真实国内CDN IP！</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-6">核心问答汇编：针对家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计细节边界的深度答疑</h2>
+  <p>围绕「家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">飞鸟vpn的订阅链接可以直接粘进 OpenClash 和 Passwall 的订阅栏自动更新吗？</button><div class="faq-answer"><p>100%原生兼容！OpenClash直接粘贴飞鸟vpn标准Clash Meta订阅链接开启每日凌晨自动更新；Passwall直接粘贴通用订阅链接即可一键拉取全部IEPL节点。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">旁路由开启LAN口「IP动态伪装（SNAT）」有什么利弊？</button><div class="faq-answer"><p>开启SNAT兼容性最好（任何品牌主路由都能正常回包不断流），唯一小缺点是OpenClash面板里看到的局域网来源IP全显示成主路由IP；若主路由支持静态路由且无ICMP重定向丢包则可关SNAT实现按设备源IP分流。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">为什么软路由后台自己的「检查更新」点不动，但局域网电脑都能翻墙？</button><div class="faq-answer"><p>因为软路由插件有时设置了「仅代理局域网设备流量、不代理路由器本机自身流量（防本机环路）」；只需保持默认或临时开启路由器本机代理即可拉取规则更新。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">长假全家出门旅游前软路由需要关机吗？</button><div class="faq-answer"><p>采用「主路由+旁路由按需指向」架构的最大好处就在这儿：平时低功耗N100仅6瓦电全年不关也没事，哪怕真关掉了旁路由，家里的安防摄像头和智能冰箱因为连在主路由上，依然100%在线正常工作！</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-7">后续调优方向：将家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计融入长期稳定跨境工作流</h2>
+  <p>把这篇家庭网关避坑指南与站内《局域网共享代理》《订阅安全规范》结合起来，你打造的将不再是一台三天两头要进后台救火的折腾玩具，而是一座真正服务全家、静默无感的高品质家庭数字底座。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-8">技术复盘小结：把握家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计稳定性与速度平衡的核心逻辑</h2>
+  <p>纵观全文对家庭OpenWrt软路由OpenClash与Passwall防坑及规则精简设计的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>家庭网关坚持「主路由稳全局内网IoT + 旁路由定向服务出海终端」的高容错解耦拓扑；</li>
+<li>必开内核级「绕过中国大陆IP」并将 `geosite:cn` 放入 `fake-ip-filter`，彻底消灭国内视频受限与出门切5G断网顽疾；</li>
+<li>砍掉多层DNS插件套娃，用单一现代Mihomo或Sing-box核心实现全年零维护稳定运行。</li></ul><p>将上述原则与 <a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/android.html">Android分应用代理教程</a>、<a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a> 与 <a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=Clash Meta教程" class="btn btn-outline btn-sm">返回「Clash Meta教程」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./windows-uwp-loopback-tun-troubleshooting.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Windows平台疑难杂症克星：解决微软商店无法联网、UWP回环限制与虚拟网卡驱动冲突</strong>
+      </a>
+      <a href="./telegram-mtproto-media-speedup-guide.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>即时通讯与频道大体积媒体加速技巧：配置客户端SOCKS5本地桥接与数据中心精准分流</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">Clash Meta教程</span></div>
+          <h3 class="card-title"><a href="./clash-meta-tun-dns-hijack-setup.html">Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路</a></h3>
+          <div class="card-footer"><a href="./clash-meta-tun-dns-hijack-setup.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="./how-to-choose-reliable-airport.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a></h3>
+          <div class="card-footer"><a href="./objective-airport-testing-metrics.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a></h3>
+          <div class="card-footer"><a href="./avoid-airport-security-privacy-risks.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./all-weather-airport-stability-secrets.html">特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</a></h3>
+          <div class="card-footer"><a href="./all-weather-airport-stability-secrets.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/android.html">Android分应用代理教程</a></li>
+        <li><a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a></li>
+        <li><a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

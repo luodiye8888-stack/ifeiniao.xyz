@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SingBox安装配置与排错指南：低内存防闪退架构、DNS路由防环路与订阅转换导入技巧 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="SingBox安装配置与排错指南：低内存防闪退架构、DNS路由防环路与订阅转换导入技巧。涵盖Sing-box 全平台通用下一代代理内核与官方客户端环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。">
+  <meta name="keywords" content="SingBox教程,Sing-box下载,Sing-box客户端配置,SRS规则集,Apple TV代理配置,飞鸟vpn Sing-box">
+  <link rel="canonical" href="https://ifeiniao.xyz/downloads/sing-box.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sing-box 全平台通用下一代代理内核与官方客户端", "operatingSystem": "iOS / macOS / Android / Windows / Linux / Apple TV 全生态统一", "applicationCategory": "NetworkingApplication", "description": "SingBox安装配置与排错指南：低内存防闪退架构、DNS路由防环路与订阅转换导入技巧。涵盖Sing-box 全平台通用下一代代理内核与官方客户端环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Sing-box在苹果App Store里完全免费，它安全可靠吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全安全可靠。Sing-box是全球知名开源项目（GitHub数万Star代码完全公开可审计），官方上架的 Sing-box VT 不含任何广告、追踪器或隐藏付费订阅，纯粹作为通用协议客户端工具运行。"}}, {"@type": "Question", "name": "为什么我把Clash的YAML订阅链接直接粘进Sing-box会报错无法启动？", "acceptedAnswer": {"@type": "Answer", "text": "因为Sing-box采用的是严格的 JSON 语法规范而非Clash的 YAML 语法，二者配置文件格式不同。请在飞鸟vpn后台直接复制「Sing-box专属订阅链接」或开启兼容转换参数后再导入。"}}, {"@type": "Question", "name": "在Sing-box里启动开关前为什么看不到节点列表（Groups页面）？", "acceptedAnswer": {"@type": "Answer", "text": "这是Sing-box官方客户端的标准设计逻辑：未启动隧道前仅展示静态Profile配置列表；只有点击开关激活连接后，顶部/底部才会动态渲染出实时「Groups」策略组供你测速和切换节点。"}}, {"@type": "Question", "name": "iOS端Sing-box提示 Network Extension 内存超限自动断开怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "检查你的Profile中是否引用了过多巨型第三方规则文件。改用飞鸟vpn官方精简 .srs 二进制分流配置并关闭Debug级别冗余日志（将日志等级设为 info 或 warn）即可彻底根治闪退。"}}, {"@type": "Question", "name": "Apple TV装了Sing-box后可以看Netflix和YouTube 4K吗？", "acceptedAnswer": {"@type": "Answer", "text": "体验极佳！Apple TV性能充沛且接有线千兆网口，配合飞鸟vpn大带宽IEPL/IPLC流媒体专线，YouTube 4K 60帧与Netflix杜比视界均可做到秒点秒播零缓冲。"}}, {"@type": "Question", "name": "安卓手机装 Clash Meta 还是装 Sing-box 更好？", "acceptedAnswer": {"@type": "Answer", "text": "两者都是顶级开源方案：如果你习惯传统Clash策略组界面且喜欢丰富的UI微调选项，选 Clash Meta for Android；如果你同时拥有iPhone、Mac或Apple TV希望全设备操作逻辑完全统一且追求极致低内存占用，选 Sing-box。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html" class="active">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li><a href="./index.html">客户端下载中心</a></li>
+      <li>Sing-box 全平台通用下一代代理内核与官方客户端</li>
+    </ul>
+    <h1 class="page-title">SingBox安装配置与排错指南：低内存防闪退架构、DNS路由防环路与订阅转换导入技巧</h1>
+    <div class="page-meta">
+      <span class="tag">专线测评与系统排障工坊视角</span>
+      <span>适用环境：iOS / macOS / Android / Windows / Linux / Apple TV 全生态统一</span>
+      <span>文档标准：分步实操 + 界面图解 + 排障核查</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="callout callout-info">
+      <strong>导读与环境适配说明</strong>
+      围绕安装部署零报错、系统权限合规配置、防IP/DNS泄漏加固及疑难断流自检，本工坊手册提供图文拆解与闭环排障方案。 在开始安装前，建议先准备好有效的远程策略订阅凭据，或前往 <a href="../network-test.html">在线网络检测工具</a> 了解当前宽带与DNS基础连通状态。
+    </div>
+
+    <h2 id="overview">一、平台架构概览与软件选型说明</h2>
+    <p>Sing-box被业界誉为代理工具领域的「瑞士军刀」与下一代跨平台通用平台。不同于其他软件各自为政的社区套壳生态，Sing-box由核心团队亲自打造了覆盖 iOS、macOS、Android、Windows、Linux 乃至 Apple tvOS 电视端的全套官方原版图形客户端（在苹果商店完全免费无内购），凭借严谨的 JSON 结构化配置与极致的内存控制能力迅速成为高阶用户与全苹果生态玩家的首选。</p>
+    <p>Sing-box在架构设计上实现了三大突破：第一，摒弃了缓慢耗内存的传统文本GeoIP/GeoSite大文件，全面转向按需加载的 .srs 高压缩二进制规则集（Rule-Set）；第二，内置独立完整的 DNS 路由器与 Inbound/Outbound 透明TUN栈，无需外部桥接即可原生处理复杂UDP与QUIC流控；第三，在iOS与Apple TV极其严苛的50MB内存限制下依然游刃有余、稳如磐石。</p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>评估维度</th><th>技术规格与运行参数说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>核心软件方案</strong></td><td>Sing-box 全平台通用下一代代理内核与官方客户端</td></tr>
+          <tr><td><strong>兼容系统版本</strong></td><td>iOS / macOS / Android / Windows / Linux / Apple TV 全生态统一</td></tr>
+          <tr><td><strong>支持代理协议</strong></td><td>Trojan / VLESS-XTLS-Reality / VMess-AEAD / Shadowsocks / Hysteria2 / TUIC</td></tr>
+          <tr><td><strong>分流引擎特性</strong></td><td>支持远程订阅自动同步、Rule规则分流、GeoIP/GeoSite本地直连与Fake-IP防污染解析</td></tr>
+          <tr><td><strong>推荐订阅配套</strong></td><td>原生兼容飞鸟vpn全专线智能分组订阅（自动下发港日新美IEPL/IPLC高可用策略）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin:1.6rem 0;border-color:var(--accent);">
+      <div class="card-meta"><span class="badge">官方入口与订阅获取</span><span>安全直达 · 多终端通用</span></div>
+      <h3 class="card-title">获取客户端安装包与飞鸟vpn专属高速订阅</h3>
+      <p class="card-body">客户端程序本身仅作为开源本地分流调度器运行，需导入高速专线节点订阅方可建立跨境加速通道。注册登录飞鸟vpn官方控制台后，不仅可在面板「使用文档 / 客户端下载」栏目获取经过哈希校验的各平台纯净安装包镜像，还能一键同步预置好流媒体与AI分流策略的专属订阅链接。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary">前往飞鸟vpn控制台获取客户端与订阅</a>
+        <a href="./index.html" class="btn btn-secondary">切换其他系统平台客户端</a>
+        <a href="../wiki/index.html" class="btn btn-outline">查阅协议与专线百科</a>
+      </div>
+    </div>
+
+    <h2 id="install-steps">二、分步安装与订阅导入完整教程</h2>
+    <p>请严格按照以下六个标准化步骤依次操作。绝大多数初次连接异常均源于跳过了权限授予、选错了系统芯片架构或忘记将出站模式设定为规则分流：</p>
+    <ol class="step-list">
+      <li class="step-item"><strong>按终端平台获取官方原版Sing-box客户端</strong><p>iOS、iPadOS、macOS及Apple TV用户可在外区App Store直接免费搜索下载官方应用 Sing-box VT；Android用户下载官方SFA（Sing-box for Android）APK；Windows与Linux用户可直接运行核心搭配GUI前端或系统服务。</p></li>
+<li class="step-item"><strong>导入飞鸟vpn适配的Sing-box远程Profile订阅</strong><p>打开客户端切换至「Profiles（配置）」标签页，点击新建 Profile，类型选择「Remote（远程订阅）」，粘贴飞鸟vpn提供的Sing-box专属订阅地址（或经安全本地订阅转换器生成的JSON链接），开启 Auto Update 自动更新后保存。</p></li>
+<li class="step-item"><strong>启动Dashboard主面板开关并完成系统隧道授权</strong><p>切回「Dashboard（概览）」首页，确认选中刚刚创建的飞鸟配置，拨动启用开关。首次运行时系统会提示创建VPN网络扩展或安装TUN驱动，授权确认后即刻显示实时上下行速率仪表盘与内存消耗曲线。</p></li>
+<li class="step-item"><strong>在Groups分组页签中切换区域节点与测速</strong><p>当隧道处于运行态时，顶部或底部会出现「Groups（策略分组）」页签，展开即可看到飞鸟vpn下发的主力专线组、流媒体解锁组与AI专用组，点击右上角闪电按钮即可触发全组并发URL延迟探测。</p></li>
+<li class="step-item"><strong>核查Route与DNS模块无泄漏运行状态</strong><p>Sing-box现代配置默认启用独立 dns 路由块（国内域名直连本地DNS、海外域名经 proxy 出站加密查询）以及 tun 入站的 auto_route 与 strict_route，天然封堵DNS抢答与系统代理旁路隐患。</p></li>
+<li class="step-item"><strong>Apple TV客厅大屏扫码同步配置（可选拓展）</strong><p>若家中有Apple TV电视盒子，只需在同一局域网下的iPhone端Sing-box中使用「导入到Apple TV」远程推送功能，无需在电视遥控器上敲击一个字母即可十秒钟打通客厅4K杜比视界流媒体。</p></li>
+    </ol>
+
+    <h2 id="screenshots">三、客户端核心界面截图说明与参数图解</h2>
+    <p>为帮助你在实际操作中快速核对各项关键开关是否处于正确状态，下方提供标准化的客户端主控视图与策略路由结构注解示意。请重点对照「运行分流模式」「本地监听端口」以及「DNS防污染状态」三项指标：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Sing-box现代JSON配置五大核心模块拓扑结构图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Sing-box现代JSON配置五大核心模块拓扑结构图</span>
+        <span>UI-VIEW 01</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">1. log &amp; dns</th><td><code>分级加密DNS解析路由 + FakeIP地址池管理 + client_subnet智能国内CDN就近调度</code></td></tr>
+<tr><th style="width:28%;">2. inbounds</th><td><code>tun 虚拟三层网卡入站（inet4_address: 172.19.0.1/30, auto_route: true）+ mixed 混合端口</code></td></tr>
+<tr><th style="width:28%;">3. outbounds</th><td><code>专线节点池（Trojan / VLESS-Reality / VMess）+ urltest 自动择优组 + selector 手动组</code></td></tr>
+<tr><th style="width:28%;">4. route</th><td><code>远程 .srs 二进制 rule_set（geosite-cn / geosite-openai / geoip-cn）毫秒级精准分流</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p>完成基础连接后，进一步检查策略分组面板与底层路由逻辑，确保国内日常办公流量与海外加速流量各行其道、互不干扰：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Sing-box官方客户端（iOS / macOS / Android）Dashboard运行视图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Sing-box官方客户端（iOS / macOS / Android）Dashboard运行视图</span>
+        <span>UI-VIEW 02</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">核心运行指标</th><td>状态：[Enabled 已激活]   |   内存占用：19.8 MB   |   活动连接数：28 条</td></tr>
+<tr><th style="width:28%;">实时吞吐监控</th><td>上行速率：↑ 312 KB/s     |   下行速率：↓ 26.5 MB/s (4K HDR流畅预载)</td></tr>
+<tr><th style="width:28%;">活动Profile</th><td>飞鸟vpn-Singbox全平台统一配置   |   自动更新：开启 (间隔 12h)</td></tr>
+<tr><th style="width:28%;">Groups快捷栏</th><td>[主力高速组: 香港IEPL-01 23ms]   [AI生产力: 东京原生 41ms]   [国内直连: DIRECT]</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="pro-tips">四、进阶使用技巧与性能优化建议</h2>
+    <p>很多用户遇到连接成功但网页打不开或流媒体提示代理，往往并非专线本身故障，而是旧版客户端残留的系统代理注册表、浏览器安全DNS抢答或本地IPv6旁路泄漏所致。按照本页排障清单逐项核对即可根除隐患。 结合该客户端的底层运行机制，我们还总结了以下四条高价值实战调优经验：</p>
+    <ul>
+      <li>留意Sing-box版本配置语法演进：Sing-box团队推进架构规范化非常积极（例如新版逐步以 rule_set 替代旧版 geoip/geosite 内置字段，并精简旧式 outbound 特殊标签）。请保持客户端与订阅模板同步更新，避免拿两年前的旧JSON模板跑最新版内核。</li>
+<li>移动端极致省电利器：在iPhone和Android对比实测中，采用 .srs 二进制规则集的Sing-box待机唤醒与内存控制极为优秀，非常适合全天24小时常驻不关机的重度即时通讯与AI用户。</li>
+<li>善用Logs实时彩色日志排错：如果导入自定义JSON时无法启动服务，直接点开客户端内置的「Logs」页面，Sing-box会精确指出第几行哪个JSON字段拼写错误或端口冲突，排障效率极高。</li>
+<li>Windows开机无感透明网关部署：进阶用户可将 sing-box.exe 注册为Windows系统后台服务配合JSON中的 tun auto_route，开机无需登录桌面窗口即可实现全机零感加速。</li>
+    </ul>
+
+    <h2 id="client-faq">五、常见问题排查（FAQ）</h2>
+    <p>如果在安装部署或日常切换节点过程中遇到报错提示，可优先展开下方高频问答逐一对照解决，更多通用网络疑难亦可查阅 <a href="../faq.html">全站常见问题中心</a>：</p>
+    <div class="faq-list">
+      <div class="faq-item">
+          <button class="faq-question" type="button">Sing-box在苹果App Store里完全免费，它安全可靠吗？</button>
+          <div class="faq-answer"><p>完全安全可靠。Sing-box是全球知名开源项目（GitHub数万Star代码完全公开可审计），官方上架的 Sing-box VT 不含任何广告、追踪器或隐藏付费订阅，纯粹作为通用协议客户端工具运行。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">为什么我把Clash的YAML订阅链接直接粘进Sing-box会报错无法启动？</button>
+          <div class="faq-answer"><p>因为Sing-box采用的是严格的 JSON 语法规范而非Clash的 YAML 语法，二者配置文件格式不同。请在飞鸟vpn后台直接复制「Sing-box专属订阅链接」或开启兼容转换参数后再导入。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">在Sing-box里启动开关前为什么看不到节点列表（Groups页面）？</button>
+          <div class="faq-answer"><p>这是Sing-box官方客户端的标准设计逻辑：未启动隧道前仅展示静态Profile配置列表；只有点击开关激活连接后，顶部/底部才会动态渲染出实时「Groups」策略组供你测速和切换节点。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">iOS端Sing-box提示 Network Extension 内存超限自动断开怎么办？</button>
+          <div class="faq-answer"><p>检查你的Profile中是否引用了过多巨型第三方规则文件。改用飞鸟vpn官方精简 .srs 二进制分流配置并关闭Debug级别冗余日志（将日志等级设为 info 或 warn）即可彻底根治闪退。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">Apple TV装了Sing-box后可以看Netflix和YouTube 4K吗？</button>
+          <div class="faq-answer"><p>体验极佳！Apple TV性能充沛且接有线千兆网口，配合飞鸟vpn大带宽IEPL/IPLC流媒体专线，YouTube 4K 60帧与Netflix杜比视界均可做到秒点秒播零缓冲。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">安卓手机装 Clash Meta 还是装 Sing-box 更好？</button>
+          <div class="faq-answer"><p>两者都是顶级开源方案：如果你习惯传统Clash策略组界面且喜欢丰富的UI微调选项，选 Clash Meta for Android；如果你同时拥有iPhone、Mac或Apple TV希望全设备操作逻辑完全统一且追求极致低内存占用，选 Sing-box。</p></div>
+        </div>
+    </div>
+
+    <h2 id="related-reading">六、相关深度教程与评测文章推荐</h2>
+    <p>掌握客户端基础安装只是第一步，若希望深入理解专线抗丢包原理、解锁全区超清流媒体或优化AI工具长连接体验，推荐继续阅读以下专题文章：</p>
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="../articles/webrtc-ipv6-leak-prevention-guide.html">跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</a></h3>
+          <div class="card-footer"><a href="../articles/webrtc-ipv6-leak-prevention-guide.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="../articles/subscription-backup-multi-client-strategy.html">构建永不失联的个人跨境网络工具箱：主备客户端冗余配置、离线安装包留存与网络自检习惯</a></h3>
+          <div class="card-footer"><a href="../articles/subscription-backup-multi-client-strategy.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">高速机场推荐</span></div>
+          <h3 class="card-title"><a href="../articles/ultra-fast-iplc-airport-recommendations.html">高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型</a></h3>
+          <div class="card-footer"><a href="../articles/ultra-fast-iplc-airport-recommendations.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Sing-box教程</span></div>
+          <h3 class="card-title"><a href="../articles/sing-box-rule-set-srs-binary-guide.html">Sing-box二进制规则集教程：迁移传统Geosite至轻量SRS格式大幅降低移动端内存占用</a></h3>
+          <div class="card-footer"><a href="../articles/sing-box-rule-set-srs-binary-guide.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Netflix解锁</span></div>
+          <h3 class="card-title"><a href="../articles/netflix-proxy-detected-error-fix.html">遇到Netflix提示正在使用代理或解锁器怎么办？六步排查IP污染、IPv6泄漏与分流冲突</a></h3>
+          <div class="card-footer"><a href="../articles/netflix-proxy-detected-error-fix.html">阅读深度长文 →</a></div>
+        </div>
+    </div>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本页章节目录</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">全平台客户端矩阵</div>
+      <ul class="toc-list">
+        <li><a href="./windows.html">Windows代理客户端套件指南</a></li>
+<li><a href="./android.html">Android移动端客户端指南</a></li>
+<li><a href="./macos.html">macOS桌面客户端指南</a></li>
+<li><a href="./ios.html">iOS / iPadOS客户端方案指南</a></li>
+<li><a href="./clash.html">Clash跨平台规则分流客户端体系指南</a></li>
+<li><a href="./clash-meta.html">Clash Meta (Mihomo) 新一代开源代理内核指南</a></li>
+<li><a href="./shadowrocket.html">Shadowrocket指南</a></li>
+<li><a href="./v2rayn.html">V2rayN指南</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">网络诊断与专线支持</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">不确定当前网络是否屏蔽了跨境端口或存在DNS抢答？先跑一次六维浏览器连通性自检。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">启动在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">获取飞鸟vpn高速订阅</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

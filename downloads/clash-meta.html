@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clash Meta升级迁移手册：告别停更旧版内核，彻底解决新协议报错与内存占用过高问题 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="Clash Meta升级迁移手册：告别停更旧版内核，彻底解决新协议报错与内存占用过高问题。涵盖Clash Meta (Mihomo) 新一代开源代理内核环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。">
+  <meta name="keywords" content="Clash Meta下载,Mihomo内核教程,Clash Meta配置,域名嗅探Sniff,Fake-IP调优,飞鸟vpn Clash Meta">
+  <link rel="canonical" href="https://ifeiniao.xyz/downloads/clash-meta.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Clash Meta (Mihomo) 新一代开源代理内核", "operatingSystem": "Windows / macOS / Linux / Android / OpenWrt 全架构支持", "applicationCategory": "NetworkingApplication", "description": "Clash Meta升级迁移手册：告别停更旧版内核，彻底解决新协议报错与内存占用过高问题。涵盖Clash Meta (Mihomo) 新一代开源代理内核环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Clash Meta 和 Mihomo 是两款不同的软件吗？", "acceptedAnswer": {"@type": "Answer", "text": "它们是同一个开源内核项目的先后名称。原Clash.Meta团队为规范品牌命名将其正式更名为Mihomo，因此你在新版客户端内核设置中看到Mihomo字样即代表正统的Clash Meta内核。"}}, {"@type": "Question", "name": "升级到Clash Meta内核后，原来的机场订阅链接需要更换吗？", "acceptedAnswer": {"@type": "Answer", "text": "无需更换订阅地址。飞鸟vpn的智能订阅网关会自动识别你的客户端内核，当你使用Mihomo系客户端拉取同一条订阅URL时，会自动获得更丰富的协议与优化参数。"}}, {"@type": "Question", "name": "开启 sniffer 域名嗅探会泄露隐私或降低网速吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全不会。嗅探仅在本地你自己的设备内存中读取TLS握手明文头部的域名字段（不解密任何HTTPS加密正文），耗时在微秒级，反而能修复大量纯IP请求漏分流的问题。"}}, {"@type": "Question", "name": "global-client-fingerprint 建议设置成什么参数最稳妥？", "acceptedAnswer": {"@type": "Answer", "text": "桌面端推荐设置为 chrome 或 firefox，苹果生态设备可设置为 safari 或 ios，能够让代理底层TLS握手报文与普通浏览器访问网页毫无二致。"}}, {"@type": "Question", "name": "为什么部分客户端默认包含 GeoSite.dat 和 GeoIP.dat 下载失败？", "acceptedAnswer": {"@type": "Answer", "text": "首次启动时若客户端尝试从海外开源仓库拉取地理位置数据库可能受阻；在客户端设置中将Geo数据库更新源切换为镜像加速地址，或先开启系统代理点击一次手动更新即可永久缓存至本地。"}}, {"@type": "Question", "name": "Mihomo内核支持IPv6跨境访问吗？", "acceptedAnswer": {"@type": "Answer", "text": "支持（设置 ipv6: true 即可）。但考虑到国内部分家庭宽带IPv6路由绕行或存在真实地址泄漏风险，普通用户如果没有明确的纯IPv6目标站点需求，保持 ipv6: false 关闭状态反而连接更干净迅速。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html" class="active">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li><a href="./index.html">客户端下载中心</a></li>
+      <li>Clash Meta (Mihomo) 新一代开源代理内核</li>
+    </ul>
+    <h1 class="page-title">Clash Meta升级迁移手册：告别停更旧版内核，彻底解决新协议报错与内存占用过高问题</h1>
+    <div class="page-meta">
+      <span class="tag">专线测评与系统排障工坊视角</span>
+      <span>适用环境：Windows / macOS / Linux / Android / OpenWrt 全架构支持</span>
+      <span>文档标准：分步实操 + 界面图解 + 排障核查</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="callout callout-info">
+      <strong>导读与环境适配说明</strong>
+      围绕安装部署零报错、系统权限合规配置、防IP/DNS泄漏加固及疑难断流自检，本工坊手册提供图文拆解与闭环排障方案。 在开始安装前，建议先准备好有效的远程策略订阅凭据，或前往 <a href="../network-test.html">在线网络检测工具</a> 了解当前宽带与DNS基础连通状态。
+    </div>
+
+    <h2 id="overview">一、平台架构概览与软件选型说明</h2>
+    <p>随着早期原版Clash核心归档停更，社区全面演进并正式更名为 Mihomo（即广为人知的 Clash Meta 内核）。Mihomo不仅100%向下兼容传统Clash YAML语法，更原生集成了 VLESS-XTLS-Reality、Hysteria2、TUIC、uTLS浏览器指纹伪装、TLS分段（ClientHello Fragment）、精准域名流量嗅探（Sniffer）以及轻量化GeoSite/MRS规则集格式，是当前公认的桌面与网关级黄金标准内核。</p>
+    <p>传统旧内核在处理直接向海外IP发起连接的客户端应用时，往往因拿不到域名而无法命中分流规则，只能落入兜底或导致DNS泄漏；而Clash Meta内置的高性能Sniffer模块可在不解密用户数据的前提下，直接从TLS握手包（SNI）和HTTP头部提取真实目标域名重新走分流匹配，配合并发TCP拨号（TCP Concurrent）大幅提升多IP站点的首屏响应速度。</p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>评估维度</th><th>技术规格与运行参数说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>核心软件方案</strong></td><td>Clash Meta (Mihomo) 新一代开源代理内核</td></tr>
+          <tr><td><strong>兼容系统版本</strong></td><td>Windows / macOS / Linux / Android / OpenWrt 全架构支持</td></tr>
+          <tr><td><strong>支持代理协议</strong></td><td>Trojan / VLESS-XTLS-Reality / VMess-AEAD / Shadowsocks / Hysteria2 / TUIC</td></tr>
+          <tr><td><strong>分流引擎特性</strong></td><td>支持远程订阅自动同步、Rule规则分流、GeoIP/GeoSite本地直连与Fake-IP防污染解析</td></tr>
+          <tr><td><strong>推荐订阅配套</strong></td><td>原生兼容飞鸟vpn全专线智能分组订阅（自动下发港日新美IEPL/IPLC高可用策略）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin:1.6rem 0;border-color:var(--accent);">
+      <div class="card-meta"><span class="badge">官方入口与订阅获取</span><span>安全直达 · 多终端通用</span></div>
+      <h3 class="card-title">获取客户端安装包与飞鸟vpn专属高速订阅</h3>
+      <p class="card-body">客户端程序本身仅作为开源本地分流调度器运行，需导入高速专线节点订阅方可建立跨境加速通道。注册登录飞鸟vpn官方控制台后，不仅可在面板「使用文档 / 客户端下载」栏目获取经过哈希校验的各平台纯净安装包镜像，还能一键同步预置好流媒体与AI分流策略的专属订阅链接。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary">前往飞鸟vpn控制台获取客户端与订阅</a>
+        <a href="./index.html" class="btn btn-secondary">切换其他系统平台客户端</a>
+        <a href="../wiki/index.html" class="btn btn-outline">查阅协议与专线百科</a>
+      </div>
+    </div>
+
+    <h2 id="install-steps">二、分步安装与订阅导入完整教程</h2>
+    <p>请严格按照以下六个标准化步骤依次操作。绝大多数初次连接异常均源于跳过了权限授予、选错了系统芯片架构或忘记将出站模式设定为规则分流：</p>
+    <ol class="step-list">
+      <li class="step-item"><strong>选用原生搭载Mihomo内核的现代图形客户端</strong><p>桌面端直接下载安装 Clash Verge Rev 或 Mihomo Party（二者均内置最新正式版Mihomo核心并支持一键在线平滑升级内核版本）；安卓端安装 Clash Meta for Android；软路由用户则在OpenClash中勾选切换为Meta内核。</p></li>
+<li class="step-item"><strong>在客户端订阅拉取头中确认User-Agent标识</strong><p>部分智能订阅后端会根据客户端请求头自动下发最佳协议组合：当识别到 clash.meta 标识时，飞鸟vpn会自动下发包含完整现代协议、流媒体细分策略与高效规则集的高阶配置；若为旧标识则仅下发基础兼容格式。</p></li>
+<li class="step-item"><strong>开启内核级TCP并发与统一延迟计算</strong><p>进入客户端「内核设置 / 覆写配置」，开启 tcp-concurrent: true（当目标域名解析出多个IP时并发尝试最快链路）与 unified-delay: true（剔除不同协议首次握手差异，呈现真实传输往返延迟）。</p></li>
+<li class="step-item"><strong>启用Sniffer流量域名嗅探防分流遗漏</strong><p>在TUN透明代理或局域网共享网关场景下，启用 sniffer 模块对 80 与 443 端口执行 TLS SNI 及 HTTP Host 嗅探，确保内置硬编码DNS的应用（如Telegram桌面端、部分智能电视App）依然精准命中域名规则。</p></li>
+<li class="step-item"><strong>配置分级加密DNS架构（Nameserver-Policy）</strong><p>利用Mihomo强大的分流DNS特性：国内域名交由阿里/腾讯DoH毫秒级解析获取最近CDN节点，非国内域名则通过代理隧道转发至海外纯净DoH，兼顾国内秒开与海外零污染。</p></li>
+<li class="step-item"><strong>启用MRS二进制规则集大幅压缩内存开销</strong><p>对于长期挂机的笔记本或路由器环境，优先采用Mihomo专属的 .mrs 二进制编译规则集替代庞大的纯文本YAML列表，规则加载提速十倍且内存占用立减60%以上。</p></li>
+    </ol>
+
+    <h2 id="screenshots">三、客户端核心界面截图说明与参数图解</h2>
+    <p>为帮助你在实际操作中快速核对各项关键开关是否处于正确状态，下方提供标准化的客户端主控视图与策略路由结构注解示意。请重点对照「运行分流模式」「本地监听端口」以及「DNS防污染状态」三项指标：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Clash Meta (Mihomo) 推荐核心优化配置块（YAML覆写）">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Clash Meta (Mihomo) 推荐核心优化配置块（YAML覆写）</span>
+        <span>UI-VIEW 01</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">并发与延迟优化</th><td><code>unified-delay: true   |   tcp-concurrent: true   |   keep-alive-interval: 30</code></td></tr>
+<tr><th style="width:28%;">TLS指纹伪装</th><td><code>global-client-fingerprint: chrome  (利用uTLS模拟主流Chrome浏览器真实握手特征)</code></td></tr>
+<tr><th style="width:28%;">域名嗅探引擎</th><td><code>sniffer: { enable: true, parse-pure-ip: true, sniff: { TLS: { ports: [443, 8443] } } }</code></td></tr>
+<tr><th style="width:28%;">MRS高性能规则</th><td><code>rule-providers: 采用 format: mrs 高速二进制编译集，按日自动静默增量刷新</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p>完成基础连接后，进一步检查策略分组面板与底层路由逻辑，确保国内日常办公流量与海外加速流量各行其道、互不干扰：</p>
+
+    <div class="ui-mockup" role="region" aria-label="原版旧Clash核心与现代Clash Meta (Mihomo) 能力代差对比">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>原版旧Clash核心与现代Clash Meta (Mihomo) 能力代差对比</span>
+        <span>UI-VIEW 02</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">现代协议支持</th><td>旧版核心：仅支持基础SS/VMess/Trojan  |  Clash Meta：全系支持 Reality / Hysteria2 / TUIC</td></tr>
+<tr><th style="width:28%;">TLS指纹保护</th><td>旧版核心：固定Go语言默认TLS指纹易被识别  |  Clash Meta：内置Chrome/Safari/iOS uTLS伪装</td></tr>
+<tr><th style="width:28%;">规则加载效率</th><td>旧版核心：纯文本解析耗内存易卡顿  |  Clash Meta：原生支持MRS二进制规则集毫秒级冷启动</td></tr>
+<tr><th style="width:28%;">智能故障自愈</th><td>旧版核心：基础测速切换  |  Clash Meta：支持懒加载健康检查、RTT加权与精细连接排空</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="pro-tips">四、进阶使用技巧与性能优化建议</h2>
+    <p>很多用户遇到连接成功但网页打不开或流媒体提示代理，往往并非专线本身故障，而是旧版客户端残留的系统代理注册表、浏览器安全DNS抢答或本地IPv6旁路泄漏所致。按照本页排障清单逐项核对即可根除隐患。 结合该客户端的底层运行机制，我们还总结了以下四条高价值实战调优经验：</p>
+    <ul>
+      <li>旧客户端无缝迁移技巧：从老旧Clash for Windows迁移至新版Clash Verge Rev时，只需复制飞鸟vpn订阅链接重新导入即可，切勿直接将老软件整个配置文件夹生搬硬套，以免带入过时的端口或驱动配置。</li>
+<li>何时切换到Alpha预览版内核：大多数桌面客户端提供「正式版（Release）」与「预览版（Alpha）」双通道切换，日常办公强烈建议保持在Release稳定分支。</li>
+<li>软路由OpenWrt旁路由防环路要点：在Mihomo开启TUN或TProxy接管局域网时，务必配置 skip-isp-interface 或正确设置 fake-ip-filter 放行路由器NTP校时域名（如 time.apple.com, ntp.aliyun.com），防止断电重启后因系统时间未同步导致加密握手失败。</li>
+<li>精细控制QUIC/HTTP3流量：若遇到晚高峰部分海外视频站点走UDP/QUIC被运营商限速卡顿，可在Mihomo规则中针对UDP 443端口添加 REJECT 规则，浏览器便会在0.1秒内自动回退至高速稳定的TCP/HTTP2专线传输。</li>
+    </ul>
+
+    <h2 id="client-faq">五、常见问题排查（FAQ）</h2>
+    <p>如果在安装部署或日常切换节点过程中遇到报错提示，可优先展开下方高频问答逐一对照解决，更多通用网络疑难亦可查阅 <a href="../faq.html">全站常见问题中心</a>：</p>
+    <div class="faq-list">
+      <div class="faq-item">
+          <button class="faq-question" type="button">Clash Meta 和 Mihomo 是两款不同的软件吗？</button>
+          <div class="faq-answer"><p>它们是同一个开源内核项目的先后名称。原Clash.Meta团队为规范品牌命名将其正式更名为Mihomo，因此你在新版客户端内核设置中看到Mihomo字样即代表正统的Clash Meta内核。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">升级到Clash Meta内核后，原来的机场订阅链接需要更换吗？</button>
+          <div class="faq-answer"><p>无需更换订阅地址。飞鸟vpn的智能订阅网关会自动识别你的客户端内核，当你使用Mihomo系客户端拉取同一条订阅URL时，会自动获得更丰富的协议与优化参数。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">开启 sniffer 域名嗅探会泄露隐私或降低网速吗？</button>
+          <div class="faq-answer"><p>完全不会。嗅探仅在本地你自己的设备内存中读取TLS握手明文头部的域名字段（不解密任何HTTPS加密正文），耗时在微秒级，反而能修复大量纯IP请求漏分流的问题。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">global-client-fingerprint 建议设置成什么参数最稳妥？</button>
+          <div class="faq-answer"><p>桌面端推荐设置为 chrome 或 firefox，苹果生态设备可设置为 safari 或 ios，能够让代理底层TLS握手报文与普通浏览器访问网页毫无二致。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">为什么部分客户端默认包含 GeoSite.dat 和 GeoIP.dat 下载失败？</button>
+          <div class="faq-answer"><p>首次启动时若客户端尝试从海外开源仓库拉取地理位置数据库可能受阻；在客户端设置中将Geo数据库更新源切换为镜像加速地址，或先开启系统代理点击一次手动更新即可永久缓存至本地。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">Mihomo内核支持IPv6跨境访问吗？</button>
+          <div class="faq-answer"><p>支持（设置 ipv6: true 即可）。但考虑到国内部分家庭宽带IPv6路由绕行或存在真实地址泄漏风险，普通用户如果没有明确的纯IPv6目标站点需求，保持 ipv6: false 关闭状态反而连接更干净迅速。</p></div>
+        </div>
+    </div>
+
+    <h2 id="related-reading">六、相关深度教程与评测文章推荐</h2>
+    <p>掌握客户端基础安装只是第一步，若希望深入理解专线抗丢包原理、解锁全区超清流媒体或优化AI工具长连接体验，推荐继续阅读以下专题文章：</p>
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+          <div class="card-meta"><span class="tag">Disney+解锁</span></div>
+          <h3 class="card-title"><a href="../articles/disney-plus-multi-audio-subtitles-unlock.html">Disney+原生流媒体解锁进阶：匹配最佳语言字幕区与高帧率杜比视界播放的网络配置</a></h3>
+          <div class="card-footer"><a href="../articles/disney-plus-multi-audio-subtitles-unlock.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">代理协议介绍</span></div>
+          <h3 class="card-title"><a href="../articles/lightweight-vs-heavy-proxy-protocols.html">主流代理协议横向评测：在弱网丢包、高带宽吞吐与移动省电三个维度谁才是综合优解</a></h3>
+          <div class="card-footer"><a href="../articles/lightweight-vs-heavy-proxy-protocols.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Clash配置教程</span></div>
+          <h3 class="card-title"><a href="../articles/macos-network-extension-clash-guide.html">macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置</a></h3>
+          <div class="card-footer"><a href="../articles/macos-network-extension-clash-guide.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="../articles/how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="../articles/how-to-choose-reliable-airport.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Clash配置教程</span></div>
+          <h3 class="card-title"><a href="../articles/clash-profile-subconverter-mastery.html">Clash订阅转换与远程配置教程：自定义分组策略、注入个人直连规则且不被更新覆盖</a></h3>
+          <div class="card-footer"><a href="../articles/clash-profile-subconverter-mastery.html">阅读深度长文 →</a></div>
+        </div>
+    </div>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本页章节目录</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">全平台客户端矩阵</div>
+      <ul class="toc-list">
+        <li><a href="./windows.html">Windows代理客户端套件指南</a></li>
+<li><a href="./android.html">Android移动端客户端指南</a></li>
+<li><a href="./macos.html">macOS桌面客户端指南</a></li>
+<li><a href="./ios.html">iOS / iPadOS客户端方案指南</a></li>
+<li><a href="./clash.html">Clash跨平台规则分流客户端体系指南</a></li>
+<li><a href="./shadowrocket.html">Shadowrocket指南</a></li>
+<li><a href="./v2rayn.html">V2rayN指南</a></li>
+<li><a href="./sing-box.html">Sing-box 全平台通用下一代代理内核与官方客户端指南</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">网络诊断与专线支持</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">不确定当前网络是否屏蔽了跨境端口或存在DNS抢答？先跑一次六维浏览器连通性自检。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">启动在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">获取飞鸟vpn高速订阅</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CN2线路全解析：详解GT半程加速与GIA双程精品网在跨太平洋链路上的本质代差 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="从AS自治域BGP宣告与数据包跳数特征切入，深度解剖电信CN2 GT与CN2 GIA在省际汇聚、国际海缆与北美POP节点的全流程代差，附真实排错指南。">
+  <meta name="keywords" content="CN2GT与GIA代差,双程精品网解析,跨太平洋低延迟,美西高速直连,电信国际精品路由">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/cn2-gia-enterprise-route-anatomy.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "CN2线路全解析：详解GT半程加速与GIA双程精品网在跨太平洋链路上的本质代差", "description": "从AS自治域BGP宣告与数据包跳数特征切入，深度解剖电信CN2 GT与CN2 GIA在省际汇聚、国际海缆与北美POP节点的全流程代差，附真实排错指南。", "keywords": "CN2GT与GIA代差,双程精品网解析,跨太平洋低延迟,美西高速直连,电信国际精品路由", "articleSection": "CN2线路介绍", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/cn2-gia-enterprise-route-anatomy.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "CN2线路全解析：详解GT半程加速与GIA双程精品网在跨太平洋链路上的本质代差", "item": "https://ifeiniao.xyz/articles/cn2-gia-enterprise-route-anatomy.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么美西CN2 GIA带宽在服务器市场上卖得比香港普通带宽还贵？", "acceptedAnswer": {"@type": "Answer", "text": "因为跨太平洋一万公里海底光缆的建设维护成本极高，且中国电信严格控制AS4809 GIA全网轻载率绝不恶性超售，物以稀为贵，但换来的晚高峰零丢包体验无可替代。"}}, {"@type": "Question", "name": "用美西GIA节点打美服网游（如魔兽世界美服）延迟大概多少？", "acceptedAnswer": {"@type": "Answer", "text": "国内华东/华南接入美西加州服务器物理光速极限延迟在130ms~155ms之间，依靠GIA零丢包不跳Ping的特性，打MMORPG副本、卡牌策略或休闲联机完全流畅可玩！"}}, {"@type": "Question", "name": "联通AS9929（CUII）和电信CN2 GIA谁更强？", "acceptedAnswer": {"@type": "Answer", "text": "两者同属国家级旗舰企业精品跨国网阵营，晚高峰轻载表现难分伯仲；现代高端机场往往多路融合采购，让数据包始终走最空旷的精品纤芯。"}}, {"@type": "Question", "name": "日常不用美国本土锁区网站时，主节点选美西GIA还是深港IEPL？", "acceptedAnswer": {"@type": "Answer", "text": "日常通用搜索与看YouTube选 **深港/沪日IEPL**（20~40ms物理距离近了三倍多，响应更跟手）；专门访问OpenAI、Claude、美区Netflix或美区电商店铺时由分流规则自动切入 **美西GIA专线**！"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=CN2线路介绍">返回分类：CN2线路介绍</a></li>
+    </ul>
+    <h1 class="page-title">CN2线路全解析：详解GT半程加速与GIA双程精品网在跨太平洋链路上的本质代差</h1>
+    <div class="page-meta">
+      <span class="tag">CN2线路介绍</span>
+      <span>专题编号：#14</span>
+      <span>关联词：CN2GT与GIA代差 · 双程精品网解析 · 跨太平洋低延迟 · 美西高速直连 · 电信国际精品路由</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>从跨洋IP数据报头里的自治系统号（ASN）与下一跳路由表项切入：同样挂着「中国电信CN2优化」招牌的两条美西圣何塞线路，为什么一条在海底光缆高峰期跑出600Mbps满速零重传，另一条却在省际出口排大队卡成幻灯片？答案就镌刻在沿途每一台核心路由器返回的IP前缀里——究竟是半途而废借道拥挤163网的 **CN2 GT（Global Transit）**，还是从城域网出口一路绿灯59.43到底的 **双程 CN2 GIA（Global Internet Access）**！</p>
+    </div>
+
+    <section class="module-section" data-module="HOW">
+  <h2 id="mod-1">技术链路追踪：从请求发起至加密回传看懂CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖</h2>
+  <p>更值得警惕的是行业里屡见不鲜的「单向GIA混搭猫腻（去程163防DDoS + 回程GIA，或去程假GIA + 回程廉价163）」：如果是为了防御大流量攻击而在去程做高防清洗、**回程保持纯正三网GIA（电信59.43 / 联通9929 / 移动CMIN2）**，由于用户95%的下载与视频数据走回程，实际体验依然极佳；</p><p>但如果是反过来「去程给你看两跳59.43骗你开心、回程偷偷塞进普通202.97」，那晚高峰看视频拉代码就会彻底沦为灾难！飞鸟vpn的美西精品专线集群严格把控回程高优先级带宽配额，确保跨洋下行时刻畅通无阻。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-2">体系化认知：CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖在现代代理链路中的角色定位</h2>
+  <p>解剖中国电信两代国际承载网的骨骼构造：老大哥 **Chinanet 163网（AS4134，全部路由节点以 `202.97.*.*` 开头）** 承担了90%以上的普通民用流量，省际与国际关口常年处于高水位；而精品网 **CN2（AS4809，全部核心路由节点以 `59.43.*.*` 开头）** 则是一张物理轻载的政企专网。</p><p>在CN2内部：**GT（中端半程版）** 省内与省际段依然混在拥挤的 `202.97` 里跑，直到上海/广州出国门最后一跳才挤上 `59.43`；而顶配 **GIA（旗舰全程版）** 则在有CN2节点的所有省份一出家门直接踏上 `59.43` 专用干线直飞北美 `59.43` 海外POP机房，且回程原路59.43VIP护送回国！</p><div class="table-wrap"><table class="data-table"><thead><tr><th>跨洋链路等级</th><th>去回程路由基因</th><th>晚高峰丢包控制</th><th>跨洲生产力推荐度</th></tr></thead><tbody><tr><td>双程 CN2 GIA + 国内BGP入口</td><td>国内三网同网入 + 跨洋59.43/精品专线</td><td>&lt; 0.2% 极度稳健</td><td>★★★★★ 美区AI、外贸、流媒体顶配</td></tr>
+<tr><td>纯电信单线 CN2 GIA 直连</td><td>双向 59.43（仅对电信宽带最优）</td><td>电信&lt;0.3%，移动偶有跨网波动</td><td>★★★★☆ 适合纯电信宽带技术极客</td></tr>
+<tr><td>CN2 GT 半程优化</td><td>202.97 混 59.43</td><td>3% ~ 8%（受202.97省际段拖累）</td><td>★★☆☆☆ 晚间高峰体验一般</td></tr>
+<tr><td>普通 163 / 国际绕行线路</td><td>全程 202.97 或绕欧日</td><td>10% ~ 25% 严重卡顿</td><td>✕ 无法胜任实时办公</td></tr></tbody></table></div><p>当「国内三网BGP入口」遇上「跨太平洋精品GIA回程」，三网用户便共同解锁了通往北美数字心脏的最快航道。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-3">核心问答汇编：针对CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖细节边界的深度答疑</h2>
+  <p>围绕「CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">为什么美西CN2 GIA带宽在服务器市场上卖得比香港普通带宽还贵？</button><div class="faq-answer"><p>因为跨太平洋一万公里海底光缆的建设维护成本极高，且中国电信严格控制AS4809 GIA全网轻载率绝不恶性超售，物以稀为贵，但换来的晚高峰零丢包体验无可替代。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">用美西GIA节点打美服网游（如魔兽世界美服）延迟大概多少？</button><div class="faq-answer"><p>国内华东/华南接入美西加州服务器物理光速极限延迟在130ms~155ms之间，依靠GIA零丢包不跳Ping的特性，打MMORPG副本、卡牌策略或休闲联机完全流畅可玩！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">联通AS9929（CUII）和电信CN2 GIA谁更强？</button><div class="faq-answer"><p>两者同属国家级旗舰企业精品跨国网阵营，晚高峰轻载表现难分伯仲；现代高端机场往往多路融合采购，让数据包始终走最空旷的精品纤芯。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">日常不用美国本土锁区网站时，主节点选美西GIA还是深港IEPL？</button><div class="faq-answer"><p>日常通用搜索与看YouTube选 **深港/沪日IEPL**（20~40ms物理距离近了三倍多，响应更跟手）；专门访问OpenAI、Claude、美区Netflix或美区电商店铺时由分流规则自动切入 **美西GIA专线**！</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-4">实战代码拆解：面向生产环境的CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖配置实例</h2>
+  <p>下方直观列出「普通163网」「CN2 GT半程」与「双程CN2 GIA旗舰网」三者在路由跳数序列上的基因解剖图谱：</p><pre><code># 1. 普通 163 骨干网 (AS4134) —— 全程 202.97，晚高峰国际关口排队重灾区：
+省内城域网 -&gt; 202.97.35.x (省际汇聚) -&gt; 202.97.60.x (上海普通国际口) -&gt; 202.97.52.x (圣何塞普通口)
+
+# 2. CN2 GT 半程产品 —— 国内仍走拥挤 202.97，仅出国跨海段借道 59.43：
+省内城域网 -&gt; 202.97.35.x (省际仍排队!) -&gt; 59.43.130.x (国际出口换乘) -&gt; 59.43.182.x (洛杉矶)
+
+# 3. 双程 CN2 GIA 旗舰精品网 (AS4809) —— 出城即入 VIP，跨洋去回双向全程 59.43 护航：
+省内城域网 -&gt; 59.43.78.x (省级精品口) -&gt; 59.43.187.x (上海国际精品口 0丢包) -&gt; 59.43.246.x (美西POP直联)</code></pre><p>记住这组数字密码：**`202.97` 是普通国道，`59.43` 是全封闭跨海磁悬浮高铁**；省内一出门就上 `59.43` 且回程原路返回的才是满血GIA。 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-5">一线诊断样本：跨运营商宽带下CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖前后指标实测还原</h2>
+  <p>深圳一家专做北美众筹Kickstarter硬件出海的初创团队，每天需与硅谷营销机构高频传输4K产品演示视频并实时维护美区社媒账号。早期贪便宜租用单台号称「CN2优化（实为GT）」的美西服务器，每逢晚上十点美西早上交接班时，上传视频频频断线重来。</p><p>切换至飞鸟vpn接入国内多线BGP转美西圣何塞GIA/专线双保障节点后，跨太平洋晚高峰丢包率从原来的9.4%直接归零（`0.0%`），跨国大视频交付与社媒直播稳如泰山。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-6">常见反模式警示：为什么很多人的CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖越调越慢？</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>拿联通或移动家宽直连纯电信单线CN2 GIA裸机却怪GIA不好用</strong>：纯电信单线GIA对电信家宽是神线，但移动家宽直连电信海外IP在回国进城域网时可能遭遇跨运营商互联限速；因此使用飞鸟vpn这种前端套有「国内三网BGP多线中转入口」的融合架构才是最优解！</li>
+<li><strong>看到中转专线节点tracert只到深圳/上海BGP机房就误以为没走精品网</strong>：中转专线架构下你本地电脑只连国内入口，跨海段的GIA或IEPL由入口服务器在后端内网接力完成，这是保护入口安全与兼容三网的先进设计。</li>
+<li><strong>为了省10ms延迟选了IP黑名单累累的廉价美西垃圾机房</strong>：美西节点的核心使命是服务AI大模型与美区本土电商流媒体，除了路由稳之外，出口IP的商业纯净度同样一票否决！</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">技术复盘小结：把握CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖稳定性与速度平衡的核心逻辑</h2>
+  <p>纵观全文对CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>熟记 `59.43.*.*`（CN2精品网）与 `202.97.*.*`（普通163网）两大路由指纹，一眼穿透GT与GIA代差；</li>
+<li>跨洋美区节点优先锁定美西加州/西雅图登陆站，避开横穿北美内陆的60ms无谓绕行；</li>
+<li>优选「国内三网BGP入口 + 跨洋精品回程」融合专线，消除联通移动跨网壁垒。</li></ul><p>将上述原则与 <a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">后续调优方向：将CN2 GT半程与GIA双程精品网在跨太平洋链路上的路由解剖融入长期稳定跨境工作流</h2>
+  <p>坚持少即是多的极简架构思维：无需在列表里纠结十几个美国州份节点，只选定一至两条回程纯正、IP洁净的美西圣何塞或洛杉矶精品专线镇守你的AI与北美业务分组，便足以稳稳扛起全年跨太平洋重任。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/macos.html">MacOS客户端配置手册</a>、<a href="../downloads/clash.html">Clash规则分流核心教程</a> 与 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=CN2线路介绍" class="btn btn-outline btn-sm">返回「CN2线路介绍」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./iepl-dedicated-circuit-vs-nat-relay.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>IEPL真专线与普通NAT公网中转深度对比：从晚间丢包率与抖动标准差看清一分钱一分货</strong>
+      </a>
+      <a href="./netflix-proxy-detected-error-fix.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>遇到Netflix提示正在使用代理或解锁器怎么办？六步排查IP污染、IPv6泄漏与分流冲突</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="./how-to-choose-reliable-airport.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a></h3>
+          <div class="card-footer"><a href="./objective-airport-testing-metrics.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a></h3>
+          <div class="card-footer"><a href="./avoid-airport-security-privacy-risks.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./all-weather-airport-stability-secrets.html">特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</a></h3>
+          <div class="card-footer"><a href="./all-weather-airport-stability-secrets.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">高速机场推荐</span></div>
+          <h3 class="card-title"><a href="./ultra-fast-iplc-airport-recommendations.html">高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型</a></h3>
+          <div class="card-footer"><a href="./ultra-fast-iplc-airport-recommendations.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

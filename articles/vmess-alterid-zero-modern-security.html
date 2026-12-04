@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="从服务端内存膨胀成本与密码学抗重放安全权衡切入，彻底讲清为什么现代VMess协议必须将alterId强制归零并全面启用AEAD认证加密头部保护。">
+  <meta name="keywords" content="AlterId归零原因,VMess抗重放攻击,时间戳容差机制,现代客户端兼容设置,加密隧道安全">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/vmess-alterid-zero-modern-security.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护", "description": "从服务端内存膨胀成本与密码学抗重放安全权衡切入，彻底讲清为什么现代VMess协议必须将alterId强制归零并全面启用AEAD认证加密头部保护。", "keywords": "AlterId归零原因,VMess抗重放攻击,时间戳容差机制,现代客户端兼容设置,加密隧道安全", "articleSection": "Vmess协议介绍", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/vmess-alterid-zero-modern-security.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护", "item": "https://ifeiniao.xyz/articles/vmess-alterid-zero-modern-security.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "导入飞鸟vpn官方订阅时，需要我自己手动去改 `alterId` 吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全不需要！飞鸟vpn全线订阅模板早已100%遵循最新安全标准生成，导入任何现代客户端即开即用，只有你自己手写陈旧自建配置时才需留意检查此项。"}}, {"@type": "Question", "name": "Sing-box 的 JSON 配置里怎么连 `alterId` 这个字段都找不到了？", "acceptedAnswer": {"@type": "Answer", "text": "因为Sing-box作为全新一代内核，从诞生第一天起就只支持现代安全的 `VMessAEAD（默认隐含 alter_id: 0）`，连填非零旧数字的入口都精简省去了（如需显式写也只填 `\"alter_id\": 0`）！"}}, {"@type": "Question", "name": "开启 `GlobalPadding`（全局长度填充）对安全性有帮助吗？", "acceptedAnswer": {"@type": "Answer", "text": "在标准VMessAEAD协议中已默认内置了合理的头部与块填充机制混淆包长特征，保持 `cipher: auto` 默认行为即可，无需额外手工折腾。"}}, {"@type": "Question", "name": "VMessAEAD、Trojan 和 VLESS-Reality 放在一起对比，加密强度谁更高？", "acceptedAnswer": {"@type": "Answer", "text": "在防范第三方窃听正文数据层面，三者底层均采用NSA/NIST最高安全标准的 `AES-128/256-GCM` 或 `ChaCha20-Poly1305` 算法，人类现有超级计算机均无法暴力破解，安全性同属顶级梯队！"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=Vmess协议介绍">返回分类：Vmess协议介绍</a></li>
+    </ul>
+    <h1 class="page-title">Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护</h1>
+    <div class="page-meta">
+      <span class="tag">Vmess协议介绍</span>
+      <span>专题编号：#23</span>
+      <span>关联词：AlterId归零原因 · VMess抗重放攻击 · 时间戳容差机制 · 现代客户端兼容设置 · 加密隧道安全</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>从服务端内存开销与现代密码学防线的演进切入：如果你今天去翻看老旧论坛五年前留下的V2ray配置教程，上面往往还写着让你把 `alterId（额外ID）` 填成 `64` 甚至 `128`；然而当你把这串老配置粘进最新版Clash Meta（Mihomo）、Sing-box或新版Xray核心时，客户端却当场报错拒载甚至直接提示该不安全参数已被移除！为什么曾经作为VMess标志性设计的 `alterId > 0` 会被整个开源界联手彻底废弃，而 **`alterId: 0`（全面启用 VMessAEAD）** 成为了唯一合法的现代安全标准？</p>
+    </div>
+
+    <section class="module-section" data-module="GUIDE">
+  <h2 id="mod-1">落地配置教程：四步打通VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范完整最佳实践</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>审计本地历史残留节点配置确保 alterId 一律为 0</strong><p>如果你手里还有自己维护的本地节点YAML或JSON列表，搜索全部 `alterId` 字段，凡是非0数字（如16、32、64）一律改为 `0`（前提是远端服务器已运行现代内核；正规现代机场订阅均已默认设为0）。</p></li>
+<li class="step-item"><strong>将内层数据加密算法 cipher 设为 auto 智能硬件协商</strong><p>在VMess客户端配置中，将 `cipher`（或 `security`）字段设为 `auto`：桌面x86与苹果M芯片会自动调用硬件指令跑 `aes-128-gcm`，无AES硬件指令的老设备则自动选用极速的 `chacha20-poly1305`，绝不用已被淘汰的 `none`（无外层TLS时极危险）！</p></li>
+<li class="step-item"><strong>严格保障本地与服务器系统时钟同步（误差&lt;90秒）</strong><p>AEAD头部依然深度绑定UTC时间戳以防范截包重放攻击：请确保Windows、macOS、手机及软路由均开启了自动互联网NTP时间同步，时间不准是AEAD握手静默超时的头号原因。</p></li>
+<li class="step-item"><strong>淘汰多年前停更的远古客户端升级现代内核</strong><p>极少数连 `VMessAEAD` 都不支持的早期上古客户端早已充满安全漏洞，请立即前往本站客户端下载中心更换最新版Clash Verge Rev、Sing-box或V2rayN。</p></li></ol>
+</section>
+<section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-2">工程级参考模板：VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范标准配置文件与字段详解</h2>
+  <p>下方对比「已被全面淘汰的高危旧写法」与「符合现代密码学规范的 Clash Meta / Sing-box 标准 VMessAEAD 写法」：</p><pre><code># ✕ 【错误反面教材】五年前已废弃的旧写法（耗内存、缺AEAD头保护、新版内核直接报错拒连）：
+# alterId: 64
+# cipher: aes-128-cfb
+
+# ✅ 【现代安全规范】Clash Meta 标准 VMessAEAD 配置（alterId 归零 + 自动硬件AEAD加密）：
+proxies:
+  - name: &quot;香港-IEPL专线-VMess现代安全版&quot;
+    type: vmess
+    server: hk-bgp.example-transit.net
+    port: 443
+    uuid: &quot;f47ac10b-58cc-4372-a567-0e02b2c3d479&quot;
+    alterId: 0
+    cipher: auto
+    udp: true
+    tls: true
+    servername: &quot;hk-bgp.example-transit.net&quot;</code></pre><p>记住这两个黄金搭档字段：**`alterId: 0` + `cipher: auto`**，既确保通过所有最新内核的严格安全审计，又把加解密硬件性能发挥到极致。 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-3">疑难问题速查：VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范日常使用中的典型困惑解答</h2>
+  <p>围绕「VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">导入飞鸟vpn官方订阅时，需要我自己手动去改 `alterId` 吗？</button><div class="faq-answer"><p>完全不需要！飞鸟vpn全线订阅模板早已100%遵循最新安全标准生成，导入任何现代客户端即开即用，只有你自己手写陈旧自建配置时才需留意检查此项。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">Sing-box 的 JSON 配置里怎么连 `alterId` 这个字段都找不到了？</button><div class="faq-answer"><p>因为Sing-box作为全新一代内核，从诞生第一天起就只支持现代安全的 `VMessAEAD（默认隐含 alter_id: 0）`，连填非零旧数字的入口都精简省去了（如需显式写也只填 `&quot;alter_id&quot;: 0`）！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">开启 `GlobalPadding`（全局长度填充）对安全性有帮助吗？</button><div class="faq-answer"><p>在标准VMessAEAD协议中已默认内置了合理的头部与块填充机制混淆包长特征，保持 `cipher: auto` 默认行为即可，无需额外手工折腾。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">VMessAEAD、Trojan 和 VLESS-Reality 放在一起对比，加密强度谁更高？</button><div class="faq-answer"><p>在防范第三方窃听正文数据层面，三者底层均采用NSA/NIST最高安全标准的 `AES-128/256-GCM` 或 `ChaCha20-Poly1305` 算法，人类现有超级计算机均无法暴力破解，安全性同属顶级梯队！</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-4">深层动因剖析：VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范背后的链路瓶颈与痛点根源</h2>
+  <p>早期的原版VMess协议（非AEAD时代）在设计认证头部时采用了传统的哈希加AES-CFB无完整性校验结构，为了降低碰撞曾让客户端基于主UUID衍生出几十个 `alterId` 备用身份。</p><p>后来安全研究人员通过严谨的密码学审计发现：旧版非AEAD头部缺乏严格的认证加密标签（Authentication Tag），攻击者可以通过捕获报文实施「主动探测重放或字节篡改试探」识别出服务器正在运行VMess；同时每个用户生成64个衍生ID更让万级用户规模的大型专线服务器白白消耗数GB内存做哈希表遍历！</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-5">底层原理解析：VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范是如何协同内核与专线运转的</h2>
+  <p>来看看 `alterId: 0` 后的现代VMess是如何优雅工作的：客户端基于你的唯一UUID、当前Unix秒级时间戳以及密码学安全随机数，用AES-GCM派生一次性密钥加密连接指令头，无需预先生成任何多余的衍生ID池，服务端内存占用瞬间暴降98%，单核握手吞吐直接翻倍！</p><p>正因如此，Xray-core、v2fly新版、Sing-box以及Mihomo（Clash Meta）均已将 `alterId: 0` 确立为硬性标准——如今飞鸟vpn等正规现代专线服务下发的所有VMess兼容节点，100%均为原生纯净的 `alterId: 0` AEAD形态。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-6">底层架构拆解：读懂VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范的关键组成要素</h2>
+  <p>为了从根源彻底堵死主动探测漏洞并为服务端大幅减负，核心开发团队推出了里程碑式的 **VMessAEAD 协议升级规范**：规定当且仅当 **`alterId == 0`** 时，客户端与服务端全面切换至现代密码学金标准 **AEAD（Authenticated Encryption with Associated Data，带关联数据的认证加密）** 封装请求头与长度字段！</p><p>在AEAD保护下，任何外部探测者哪怕只改动或伪造整个握手包里的1个比特位（1 bit），服务端在第一道MAC消息认证码核验时就会在微秒内识别出伪造并静默丢弃，抗重放与抗篡改强度实现了质的飞跃。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>VMess 演进阶段</th><th>头部防篡改/防重放</th><th>服务端内存与CPU负担</th><th>现代客户端支持度</th></tr></thead><tbody><tr><td>现代 VMessAEAD (alterId = 0)</td><td>★★★★★ 强认证加密标签保护</td><td>极轻（零衍生ID表开销）</td><td>★★★★★ 全平台最新内核原生标配</td></tr>
+<tr><td>早期 VMessMD5 (alterId &gt; 0)</td><td>✕ 存在重放与字节试探弱点</td><td>极重（64倍哈希表膨胀）</td><td>✕ Sing-box/新版Xray已默认移除</td></tr>
+<tr><td>cipher: auto (AES-GCM/ChaCha)</td><td>★★★★★ 现代AEAD对称正文加密</td><td>极快（直调CPU硬件指令集）</td><td>★★★★★ 默认黄金推荐值</td></tr>
+<tr><td>早期 cfb 流加密 / 明文 none</td><td>弱（缺乏消息完整性校验）</td><td>一般</td><td>✕ 不推荐继续使用</td></tr></tbody></table></div><p>密码学工程从不留恋过时的历史包袱，果断拥抱 `alterId: 0` 现代规范是对通信安全最基本的尊重。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-7">延伸实践指南：完成VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范后的本地自检与进阶路径</h2>
+  <p>严守数字通信的安全与隐私底线：不留恋过时的弱加密遗留开关、不在无TLS外层保护下使用空密码、定期更新开源客户端享受最新密码学加固成果，让每一笔跨境数据包都坚不可摧。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-8">全局要点凝练：构建高可靠VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范体系的黄金法则</h2>
+  <p>纵观全文对VMess协议弃用旧版AlterId并全面启用AEAD现代安全规范的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>彻底理解旧版 `alterId > 0` 被废弃的密码学防探测与内存减负根因，锁死 `alterId: 0` 唯一合法值；</li>
+<li>正文加密统一采用 `cipher: auto` 自动激活硬件级 `AES-GCM / ChaCha20-Poly1305` AEAD保护；</li>
+<li>保持客户端内核与系统NTP时钟常新，绝不为迁就陈旧失修节点而降级本地安全策略。</li></ul><p>将上述原则与 <a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/macos.html">MacOS客户端配置手册</a>、<a href="../downloads/clash.html">Clash规则分流核心教程</a> 与 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=Vmess协议介绍" class="btn btn-outline btn-sm">返回「Vmess协议介绍」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./trojan-tls-sni-certificate-troubleshooting.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Trojan协议连接排错详解：深入解析SNI域名匹配、证书链校验与ALPN协商机制</strong>
+      </a>
+      <a href="./reality-tls13-handshake-camouflage.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>Reality协议抗探测原理拆解：详解TLS 1.3零特征转发如何抵御主动探测与特征识别</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="./how-to-choose-reliable-airport.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a></h3>
+          <div class="card-footer"><a href="./objective-airport-testing-metrics.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a></h3>
+          <div class="card-footer"><a href="./avoid-airport-security-privacy-risks.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./all-weather-airport-stability-secrets.html">特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</a></h3>
+          <div class="card-footer"><a href="./all-weather-airport-stability-secrets.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">高速机场推荐</span></div>
+          <h3 class="card-title"><a href="./ultra-fast-iplc-airport-recommendations.html">高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型</a></h3>
+          <div class="card-footer"><a href="./ultra-fast-iplc-airport-recommendations.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

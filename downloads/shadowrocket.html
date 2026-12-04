@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadowrocket安装配置与疑难排障手册：彻底解决连上没网、后台断流与区域解锁异常 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="Shadowrocket安装配置与疑难排障手册：彻底解决连上没网、后台断流与区域解锁异常。涵盖Shadowrocket（小火箭）iOS/iPadOS/Apple Silicon专业客户端环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。">
+  <meta name="keywords" content="Shadowrocket教程,小火箭使用教程,Shadowrocket配置,iOS小火箭订阅导入,小火箭分流规则,飞鸟vpn小火箭">
+  <link rel="canonical" href="https://ifeiniao.xyz/downloads/shadowrocket.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shadowrocket（小火箭）iOS/iPadOS/Apple Silicon专业客户端", "operatingSystem": "iOS 14+ / iPadOS 14+ / macOS（Apple M系列芯片兼容运行）", "applicationCategory": "NetworkingApplication", "description": "Shadowrocket安装配置与疑难排障手册：彻底解决连上没网、后台断流与区域解锁异常。涵盖Shadowrocket（小火箭）iOS/iPadOS/Apple Silicon专业客户端环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么我粘贴订阅链接点保存时提示「无效的URL」？", "acceptedAnswer": {"@type": "Answer", "text": "最常见的原因是点击右上角「+」号后，忘记把第一行的「类型」改为「Subscribe（订阅）」！默认类型是添加单节点，只有选为Subscribe才能识别http/https开头的机场订阅链接。"}}, {"@type": "Question", "name": "Shadowrocket节点测速全是红色「超时（Timeout）」怎么解决？", "acceptedAnswer": {"@type": "Answer", "text": "第一步：检查手机系统时间是否开启了自动设置（时间误差超过90秒会导致加密验证直接拒绝）；第二步：下拉刷新一次飞鸟vpn订阅同步最新入口；第三步：尝试切换Wi-Fi与5G蜂窝数据排除本地路由器拦截。"}}, {"@type": "Question", "name": "如何在小火箭里给ChatGPT单独指定美国或日本节点，同时日常浏览继续用香港节点？", "acceptedAnswer": {"@type": "Answer", "text": "在底部「配置」中使用带有AI分流策略组的配置文件，回到首页展开「代理分组」，将主节点选为香港高速专线，同时将「OpenAI / AI分组」单独点选为日本或美西原生节点即可各行其道！"}}, {"@type": "Question", "name": "开启小火箭后个别国内购物或短视频App图片刷不出来怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "检查首页「全局路由」是否误选成了「代理」；将其改回「配置」，并在「配置 -> 通用 -> DNS覆写」中确保国内DNS指向 223.5.5.5 或 system 系统默认解析即可秒开。"}}, {"@type": "Question", "name": "小火箭支持扫描二维码导入节点或订阅吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全支持。点击首页左上角的扫码框图标，直接对准电脑屏幕上飞鸟vpn后台生成的订阅二维码一扫即可瞬间完成全部节点录入。"}}, {"@type": "Question", "name": "手机升级新iOS系统后小火箭突然连不上网如何快速修复？", "acceptedAnswer": {"@type": "Answer", "text": "大版本iOS升级偶尔会重置系统网络扩展权限。进入Shadowrocket「设置 -> 诊断 -> 重置网络配置」重新授权一次VPN连接描述文件即可恢复如初。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html" class="active">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li><a href="./index.html">客户端下载中心</a></li>
+      <li>Shadowrocket</li>
+    </ul>
+    <h1 class="page-title">Shadowrocket安装配置与疑难排障手册：彻底解决连上没网、后台断流与区域解锁异常</h1>
+    <div class="page-meta">
+      <span class="tag">专线测评与系统排障工坊视角</span>
+      <span>适用环境：iOS 14+ / iPadOS 14+ / macOS（Apple M系列芯片兼容运行）</span>
+      <span>文档标准：分步实操 + 界面图解 + 排障核查</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="callout callout-info">
+      <strong>导读与环境适配说明</strong>
+      围绕安装部署零报错、系统权限合规配置、防IP/DNS泄漏加固及疑难断流自检，本工坊手册提供图文拆解与闭环排障方案。 在开始安装前，建议先准备好有效的远程策略订阅凭据，或前往 <a href="../network-test.html">在线网络检测工具</a> 了解当前宽带与DNS基础连通状态。
+    </div>
+
+    <h2 id="overview">一、平台架构概览与软件选型说明</h2>
+    <p>Shadowrocket（被广大中文用户亲切称为「小火箭」）是iOS与iPadOS平台上历史最悠久、协议跟进最迅速、性能极其稳健的标杆级网络代理工具。它以极低的系统资源占用实现了对Shadowsocks、VMess、VLESS-Reality、Trojan、TUIC、Hysteria2以及WireGuard等几乎全系现代协议的原生支持，同时提供高度灵活的 .conf 远程规则配置、分组测速与按需连接能力。</p>
+    <p>许多初次接触Shadowrocket的用户容易犯一个经典错误：导入节点后把「全局路由」直接改成了「代理」，结果发现刷国内短视频变卡、套餐流量消耗飞快。事实上，Shadowrocket精髓在于「首页节点列表」与底部「配置（.conf分流规则）」的双轨配合——既可以通过飞鸟vpn订阅一键同步分组，也可以挂载纯净的精简远程分流配置，实现与桌面端Clash完全一致的丝滑体验。</p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>评估维度</th><th>技术规格与运行参数说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>核心软件方案</strong></td><td>Shadowrocket（小火箭）iOS/iPadOS/Apple Silicon专业客户端</td></tr>
+          <tr><td><strong>兼容系统版本</strong></td><td>iOS 14+ / iPadOS 14+ / macOS（Apple M系列芯片兼容运行）</td></tr>
+          <tr><td><strong>支持代理协议</strong></td><td>Trojan / VLESS-XTLS-Reality / VMess-AEAD / Shadowsocks / Hysteria2 / TUIC</td></tr>
+          <tr><td><strong>分流引擎特性</strong></td><td>支持远程订阅自动同步、Rule规则分流、GeoIP/GeoSite本地直连与Fake-IP防污染解析</td></tr>
+          <tr><td><strong>推荐订阅配套</strong></td><td>原生兼容飞鸟vpn全专线智能分组订阅（自动下发港日新美IEPL/IPLC高可用策略）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin:1.6rem 0;border-color:var(--accent);">
+      <div class="card-meta"><span class="badge">官方入口与订阅获取</span><span>安全直达 · 多终端通用</span></div>
+      <h3 class="card-title">获取客户端安装包与飞鸟vpn专属高速订阅</h3>
+      <p class="card-body">客户端程序本身仅作为开源本地分流调度器运行，需导入高速专线节点订阅方可建立跨境加速通道。注册登录飞鸟vpn官方控制台后，不仅可在面板「使用文档 / 客户端下载」栏目获取经过哈希校验的各平台纯净安装包镜像，还能一键同步预置好流媒体与AI分流策略的专属订阅链接。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary">前往飞鸟vpn控制台获取客户端与订阅</a>
+        <a href="./index.html" class="btn btn-secondary">切换其他系统平台客户端</a>
+        <a href="../wiki/index.html" class="btn btn-outline">查阅协议与专线百科</a>
+      </div>
+    </div>
+
+    <h2 id="install-steps">二、分步安装与订阅导入完整教程</h2>
+    <p>请严格按照以下六个标准化步骤依次操作。绝大多数初次连接异常均源于跳过了权限授予、选错了系统芯片架构或忘记将出站模式设定为规则分流：</p>
+    <ol class="step-list">
+      <li class="step-item"><strong>确认从外区App Store安装正版Shadowrocket应用</strong><p>在App Store登录美区或港区账号搜索 Shadowrocket（认准白色圆角底蓝色小火箭图标，售价通常为2.99美元一次买断，无任何包月内购），安装完毕后即可将商店切回日常账号。</p></li>
+<li class="step-item"><strong>添加飞鸟vpn订阅链接并开启打开时自动更新</strong><p>打开Shadowrocket首页点击右上角「+」号，第一行类型务必将默认的明文节点切换为「Subscribe（订阅）」，在URL栏粘贴飞鸟vpn订阅链接，填写备注「飞鸟专线」后点击右上角保存。顺手进入「设置 -&gt; 订阅」，开启「打开应用时更新」与「自动后台更新」。</p></li>
+<li class="step-item"><strong>将全局路由设为「配置（Configuration）」模式</strong><p>点击首页中间的「全局路由」一栏，确认勾选在「配置」项上（四项分别为：配置、代理、直连、场景）。只有处于「配置」模式时，国内外智能分流表才会真正运作。</p></li>
+<li class="step-item"><strong>导入并应用轻量纯净版远程分流配置（可选进阶）</strong><p>点击底部导航栏「配置」，若需更细腻的AI与流媒体独立策略组，可点击右上角「+」粘贴飞鸟vpn推荐的纯净懒人分流 .conf 地址下载，随后点击该配置文件弹出菜单选择「使用配置」。</p></li>
+<li class="step-item"><strong>校正延迟测试方法并执行分组测速</strong><p>进入右下角「设置 -&gt; 延迟测试方法」，将其从默认的ICMP改为「CONNECT」（TCP三次握手真实延迟），回到首页点击「连通性测试」，节点右侧立即浮现绿色毫秒数，优先点选数值低且带IEPL/IPLC标识的节点。</p></li>
+<li class="step-item"><strong>开启「按需连接」实现锁屏不断连与Wi-Fi无感切换</strong><p>进入底部「设置 -&gt; 按需连接」，打开按需连接开关并将规则设为默认开启，这样无论iPhone锁屏待机多久或从家里Wi-Fi走到户外蜂窝网，加密隧道都能在后台稳健自愈。</p></li>
+    </ol>
+
+    <h2 id="screenshots">三、客户端核心界面截图说明与参数图解</h2>
+    <p>为帮助你在实际操作中快速核对各项关键开关是否处于正确状态，下方提供标准化的客户端主控视图与策略路由结构注解示意。请重点对照「运行分流模式」「本地监听端口」以及「DNS防污染状态」三项指标：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Shadowrocket首页核心四要素标准设置核查示意图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Shadowrocket首页核心四要素标准设置核查示意图</span>
+        <span>UI-VIEW 01</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">顶部连接总开关</th><td><code>[● 已开启] 飞鸟专线 · 深港IEPL-01   |   状态栏显示 [VPN] 图标</code></td></tr>
+<tr><th style="width:28%;">全局路由设置</th><td><code>当前选中：[ 配置 Configuration ]   (切勿长期误选「代理」导致国内流量绕远)</code></td></tr>
+<tr><th style="width:28%;">连通性测试栏</th><td><code>点击触发真实TCP CONNECT测速  --&gt;  港专线 23ms | 日原生 42ms | 新加坡 55ms</code></td></tr>
+<tr><th style="width:28%;">订阅节点折叠组</th><td><code>▸ 飞鸟vpn专线订阅（共36个高可用节点 · 支持左滑单独编辑或下拉一键刷新）</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p>完成基础连接后，进一步检查策略分组面板与底层路由逻辑，确保国内日常办公流量与海外加速流量各行其道、互不干扰：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Shadowrocket进阶调优参数（设置面板推荐勾选清单）">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Shadowrocket进阶调优参数（设置面板推荐勾选清单）</span>
+        <span>UI-VIEW 02</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">延迟测试方法</th><td>选择 [CONNECT] 替代 TCP/ICMP，真实反映专线端到端隧道握手速度</td></tr>
+<tr><th style="width:28%;">UDP转发开关</th><td>设置 -&gt; UDP -&gt; [开启转发]，保障外服手游联机、Discord语音与实时通话</td></tr>
+<tr><th style="width:28%;">IPv6路由保护</th><td>设置 -&gt; 隧道 -&gt; 包括IPv6路由 [建议关闭]，杜绝国内运营商IPv6直连泄漏真实位置</td></tr>
+<tr><th style="width:28%;">订阅自动维护</th><td>设置 -&gt; 订阅 -&gt; [开启] 打开应用时自动更新  &amp;  优先通过代理更新订阅</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="pro-tips">四、进阶使用技巧与性能优化建议</h2>
+    <p>很多用户遇到连接成功但网页打不开或流媒体提示代理，往往并非专线本身故障，而是旧版客户端残留的系统代理注册表、浏览器安全DNS抢答或本地IPv6旁路泄漏所致。按照本页排障清单逐项核对即可根除隐患。 结合该客户端的底层运行机制，我们还总结了以下四条高价值实战调优经验：</p>
+    <ul>
+      <li>Apple Silicon芯片Mac电脑免费白嫖技巧：搭载M1/M2/M3/M4芯片的MacBook可在Mac外区App Store「iPhone与iPad应用」分类下直接免费下载你已购的Shadowrocket当做极简桌面客户端使用！</li>
+<li>善用「场景（Scene）」功能应付公司特殊内网：如果公司办公Wi-Fi本身带有内部代理网关，可在全局路由「场景」中针对公司Wi-Fi名称（SSID）单独指定直连或特定分流配置，回家连家庭Wi-Fi自动切回主力配置。</li>
+<li>排查某个App被误拦截或走错路：开启底部「数据 -&gt; 代理日志 -&gt; 启用日志记录」，打开目标App操作两秒后回来查看请求记录，即可一眼定位具体卡在哪一个域名上并针对性添加单条规则。</li>
+<li>保持极致省电：日常无需长期开着「代理日志记录」和「HTTPS解密」，排错完毕随手关闭日志开关可让iPhone续航与未开VPN时几乎一致。</li>
+    </ul>
+
+    <h2 id="client-faq">五、常见问题排查（FAQ）</h2>
+    <p>如果在安装部署或日常切换节点过程中遇到报错提示，可优先展开下方高频问答逐一对照解决，更多通用网络疑难亦可查阅 <a href="../faq.html">全站常见问题中心</a>：</p>
+    <div class="faq-list">
+      <div class="faq-item">
+          <button class="faq-question" type="button">为什么我粘贴订阅链接点保存时提示「无效的URL」？</button>
+          <div class="faq-answer"><p>最常见的原因是点击右上角「+」号后，忘记把第一行的「类型」改为「Subscribe（订阅）」！默认类型是添加单节点，只有选为Subscribe才能识别http/https开头的机场订阅链接。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">Shadowrocket节点测速全是红色「超时（Timeout）」怎么解决？</button>
+          <div class="faq-answer"><p>第一步：检查手机系统时间是否开启了自动设置（时间误差超过90秒会导致加密验证直接拒绝）；第二步：下拉刷新一次飞鸟vpn订阅同步最新入口；第三步：尝试切换Wi-Fi与5G蜂窝数据排除本地路由器拦截。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">如何在小火箭里给ChatGPT单独指定美国或日本节点，同时日常浏览继续用香港节点？</button>
+          <div class="faq-answer"><p>在底部「配置」中使用带有AI分流策略组的配置文件，回到首页展开「代理分组」，将主节点选为香港高速专线，同时将「OpenAI / AI分组」单独点选为日本或美西原生节点即可各行其道！</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">开启小火箭后个别国内购物或短视频App图片刷不出来怎么办？</button>
+          <div class="faq-answer"><p>检查首页「全局路由」是否误选成了「代理」；将其改回「配置」，并在「配置 -&gt; 通用 -&gt; DNS覆写」中确保国内DNS指向 223.5.5.5 或 system 系统默认解析即可秒开。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">小火箭支持扫描二维码导入节点或订阅吗？</button>
+          <div class="faq-answer"><p>完全支持。点击首页左上角的扫码框图标，直接对准电脑屏幕上飞鸟vpn后台生成的订阅二维码一扫即可瞬间完成全部节点录入。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">手机升级新iOS系统后小火箭突然连不上网如何快速修复？</button>
+          <div class="faq-answer"><p>大版本iOS升级偶尔会重置系统网络扩展权限。进入Shadowrocket「设置 -&gt; 诊断 -&gt; 重置网络配置」重新授权一次VPN连接描述文件即可恢复如初。</p></div>
+        </div>
+    </div>
+
+    <h2 id="related-reading">六、相关深度教程与评测文章推荐</h2>
+    <p>掌握客户端基础安装只是第一步，若希望深入理解专线抗丢包原理、解锁全区超清流媒体或优化AI工具长连接体验，推荐继续阅读以下专题文章：</p>
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="../articles/mtu-mss-clamping-tcp-optimization.html">跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复</a></h3>
+          <div class="card-footer"><a href="../articles/mtu-mss-clamping-tcp-optimization.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Reality协议介绍</span></div>
+          <h3 class="card-title"><a href="../articles/reality-tls13-handshake-camouflage.html">Reality协议抗探测原理拆解：详解TLS 1.3零特征转发如何抵御主动探测与特征识别</a></h3>
+          <div class="card-footer"><a href="../articles/reality-tls13-handshake-camouflage.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">节点选择指南</span></div>
+          <h3 class="card-title"><a href="../articles/telegram-mtproto-media-speedup-guide.html">即时通讯与频道大体积媒体加速技巧：配置客户端SOCKS5本地桥接与数据中心精准分流</a></h3>
+          <div class="card-footer"><a href="../articles/telegram-mtproto-media-speedup-guide.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="../articles/all-weather-airport-stability-secrets.html">特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</a></h3>
+          <div class="card-footer"><a href="../articles/all-weather-airport-stability-secrets.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">V2ray教程</span></div>
+          <h3 class="card-title"><a href="../articles/v2ray-custom-routing-domain-strategy.html">V2ray路由策略深度调优：AsIs、IPIfNonMatch与IPOnDemand三种域名解析策略实测对比</a></h3>
+          <div class="card-footer"><a href="../articles/v2ray-custom-routing-domain-strategy.html">阅读深度长文 →</a></div>
+        </div>
+    </div>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本页章节目录</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">全平台客户端矩阵</div>
+      <ul class="toc-list">
+        <li><a href="./windows.html">Windows代理客户端套件指南</a></li>
+<li><a href="./android.html">Android移动端客户端指南</a></li>
+<li><a href="./macos.html">macOS桌面客户端指南</a></li>
+<li><a href="./ios.html">iOS / iPadOS客户端方案指南</a></li>
+<li><a href="./clash.html">Clash跨平台规则分流客户端体系指南</a></li>
+<li><a href="./clash-meta.html">Clash Meta (Mihomo) 新一代开源代理内核指南</a></li>
+<li><a href="./v2rayn.html">V2rayN指南</a></li>
+<li><a href="./sing-box.html">Sing-box 全平台通用下一代代理内核与官方客户端指南</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">网络诊断与专线支持</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">不确定当前网络是否屏蔽了跨境端口或存在DNS抢答？先跑一次六维浏览器连通性自检。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">启动在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">获取飞鸟vpn高速订阅</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

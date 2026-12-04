@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>常见问题中心 (FAQ) - 订阅导入、Clash/小火箭排障与流媒体解锁32问 | 飞鸟vpn</title>
+  <meta name="description" content="飞鸟vpn常见问题与自助排障词典：系统解答机场原理、套餐选购、订阅链接导入、Clash Meta与Shadowrocket分流配置、Windows断网修复、Netflix/ChatGPT防风控及安全防泄漏等32个核心问题。">
+  <meta name="keywords" content="机场常见问题,Clash连不上网,Shadowrocket怎么用,订阅拉取失败,奈飞代理解锁报错,ChatGPT风控解决,飞鸟vpn问答">
+  <link rel="canonical" href="https://ifeiniao.xyz/faq.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="常见问题中心 (FAQ) - 订阅导入、Clash/小火箭排障与流媒体解锁32问 | 飞鸟vpn">
+  <meta property="og:description" content="飞鸟vpn常见问题与自助排障词典：系统解答机场原理、套餐选购、订阅链接导入、Clash Meta与Shadowrocket分流配置、Windows断网修复、Netflix/ChatGPT防风控及安全防泄漏等32个核心问题。">
+  <meta property="og:url" content="https://ifeiniao.xyz/faq.html">
+  <meta property="og:site_name" content="飞鸟vpn · 飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="常见问题中心 (FAQ) - 订阅导入、Clash/小火箭排障与流媒体解锁32问 | 飞鸟vpn">
+  <meta name="twitter:description" content="飞鸟vpn常见问题与自助排障词典：系统解答机场原理、套餐选购、订阅链接导入、Clash Meta与Shadowrocket分流配置、Windows断网修复、Netflix/ChatGPT防风控及安全防泄漏等32个核心问题。">
+  <link rel="icon" href="./assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "第一类 · 基础认知：什么是机场服务？为什么它比自建单台海外云主机更稳定？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "自建单台海外VPS采用单一公网IP直连家庭宽带，不仅跨海路由完全暴露在晚高峰拥塞的民用163/4837骨干网上，一旦遭遇端口风控就彻底断联；而专业机场构建了“国内三网BGP高防接入 + 深港/沪日IPLC或IEPL物理专线过境 + 全球数十个多地域原生落地池”的三层弹性架构，通过订阅链接自动下发健康节点与分流规则，兼顾超低抖动与故障秒级自愈。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第一类 · 基础认知：如何购买并开通飞鸟vpn专线订阅？支持哪些计费档位？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "点击本站导航或底部的官方控制台入口完成邮箱注册后，即可在套餐商店按月度流量需求（从150GB轻量入门、360GB全能标准、800GB极客旗舰到2200GB团队独享）及计费周期（月付、季付9折、年付8折）自助下单。系统在订单完成后毫秒级自动开通节点权限并生成个人专属HTTPS加密订阅地址，全程无需人工等待审核。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第一类 · 基础认知：拿到账号后从零开始如何使用？标准配置闭环是什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "完整闭环包含四步：1. 在本站客户端下载中心选择匹配当前系统的原版客户端（Windows选Clash Verge Rev或V2rayN，macOS选Clash桌面版或Sing-box，iOS选Shadowrocket，Android选CMFA）；2. 在控制台复制订阅URL；3. 粘贴至客户端配置栏拉取节点与规则集；4. 启用规则（Rule）分流模式并打开系统代理或TUN开关即可顺畅访问。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第一类 · 基础认知：如何导入订阅链接？遇到“拉取订阅失败/Network Error”如何急救？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "优先使用手动复制粘贴HTTPS订阅URL的方式代替浏览器一键跳转，以规避浏览器弹窗拦截。若客户端拉取时提示SSL握手错误或连接超时，请先关闭当前可能正处于半死锁状态的系统代理开关（确保拉取动作直连发出），核对本机日期时间是否准确，或在手机端临时关闭Wi-Fi使用4G/5G蜂窝流量完成首次配置文件下载。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第一类 · 基础认知：订阅配置里的自动更新周期设为多少最科学？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "建议在客户端配置属性中将自动静默更新间隔设定为1440分钟（即24小时）或开启“每次启动客户端时自动更新”。这样当上游运维团队扩容新地区流媒体节点、切换更优的国内BGP接入IP或升级防污染分流规则时，您的终端都能无感同步最新拓扑，避免因握着数月前的过期入口IP而断连。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第一类 · 基础认知：如果自己写了自定义直连域名规则，怎么防止更新订阅时被覆盖？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "切勿直接用记事本手动修改已下载的远程订阅YAML源文件，因为下一次远程同步会完整重写该文件。正确做法是利用Clash系客户端自带的预处理覆写功能（Parsers / Mixin / Merge Script），或通过Subconverter订阅转换模板挂载外部个人规则片段，从而实现底层节点自动更新与上层私人规则互不干扰。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第二类 · 桌面端排障：如何配置Clash与Clash Meta内核避免国内网站变慢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "国内网站变慢95%是因为误开了Global（全局代理）模式，导致访问国内CDN也绕地球一圈。请务必在代理面板顶部锁定Rule（规则分流）模式，确保GeoIP中国大陆地址库（CN.mmdb）正常下载，并在DNS设置中将国内常见域名指定由国内加密DoH解析，做到国内微秒级直连、跨境精准走专线。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第二类 · 桌面端排障：Windows开启代理后系统设置提示“无Internet访问”小地球图标怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Windows网络连接状态指示器（NCSI）会定期向msftconnecttest探测域名发起检查，当开启Fake-IP或部分代理劫持时可能触发系统误判显示小地球图标，尽管浏览器实际完全能上网。在客户端TUN设置中将msftconnecttest.com与msftncsi.com加入fake-ip-filter豁免白名单，重启网卡开关即可恢复正常的电脑联网图标。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第二类 · 桌面端排障：为什么关闭桌面代理软件后，Chrome和Edge连百度都打不开？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这是因为您直接在任务管理器强杀了代理进程，或电脑在未正常退出客户端前直接断电关机，导致Windows注册表Internet Settings中的手动代理（127.0.0.1:7890）未能自动清除。只需重新打开客户端再正常关闭一次“系统代理”按钮，或前往Windows“设置 → 网络和Internet → 代理”将“使用代理服务器”拨回关闭即可秒恢复。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第二类 · 桌面端排障：开启TUN虚拟网卡模式时提示“Wintun驱动创建失败”或权限不足？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "TUN透明网关需要在系统设备管理器中挂载虚拟网络适配器，普通受限用户权限无法写入驱动层。请在客户端快捷方式上右键勾选“以管理员身份运行”，或在Clash Verge Rev等现代前端的设置页安装并启用“系统服务模式（Service Mode）”，由常驻后台守护服务接管网卡创建，此后普通启动也能秒开TUN。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第二类 · 桌面端排障：在公司内网办公电脑上如何让企业OA内网与跨境专线和平共处？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "企业内网通常使用10.0.0.0/8、172.16.0.0/12等私有网段及内部私有后缀域名（如*.corp.local）。请不要同时混开企业深信服/SSL VPN与客户端TUN模式以免路由表打架；最稳妥的做法是代理客户端仅开启HTTP系统代理，并在绕过列表（Bypass List）及fake-ip-filter中完整填入公司内网IP段与内部域名后缀。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第二类 · 桌面端排障：macOS升级系统后客户端无法注入系统代理或弹出恶意软件拦截怎么处理？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "开源社区发布的GitHub客户端若未缴纳苹果开发者年费公证，首次运行会触发Gatekeeper隔离提示。请前往macOS“系统设置 → 隐私与安全性”，在底部找到被拦截的应用点击“仍要打开”；若终端存在多款旧版代理遗留的失效Network Extension，请在“网络 → VPN与过滤条件”中彻底移除废弃条目后再激活新客户端。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第三类 · 移动端实战：如何配置Shadowrocket（小火箭）实现最稳妥的日常连接？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "核心口诀是“订阅更节点、配置管分流、全局选Config”。添加订阅URL后，务必在底部“配置”页签启用一份包含中国大陆域名与IP绕行的规则文件，并将首页“全局路由”固定为“配置（Config）”。开启“延迟测试方法：CONNECT或URL-Test”，避免使用不准确的ICMP测速，日常挂后台几乎零额外耗电。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第三类 · 移动端实战：为什么绝对不能把网购的公共外区Apple ID登录进iPhone系统设置iCloud？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在系统设置顶部的iCloud登录陌生公共账号后，一旦号主或恶意商家在网页端开启“查找我的iPhone”丢失模式，您的手机就会瞬间变成远程锁死砖头并面临敲诈风险！正确且绝对安全的操作是：保持手机系统设置里的个人国区iCloud不动，仅打开蓝色图标“App Store”点击右上角头像退出，登录外区ID下载完小火箭后立即退出换回个人账号。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第三类 · 移动端实战：iOS端开启代理使用半天后偶发后台静默断开（OOM崩溃）怎么根治？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "苹果iOS系统对后台Network Extension隧道进程施加了极其严苛的内存封顶限制（早期15MB，新系统约50MB）。如果您在客户端里导入了包含几十万条去广告与全量域名的巨型规则集，极易撑爆内存被系统内核瞬间强杀。改用精简版分流规则，或切换到支持SRS二进制低内存规则集的Sing-box客户端即可彻底告别静默掉线。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第三类 · 移动端实战：Android端如何使用“分应用代理”让国内银行、支付与打车软件完全直连？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "打开Clash Meta for Android或Sing-box安卓版的网络设置，启用“分应用代理（Access Control / Per-App Proxy）”，推荐选择“黑名单绕过模式（Bypass Selected Apps）”，在应用列表中勾选手机银行、云闪付、支付宝、微信、高德地图与外卖软件。被勾选的应用在系统VpnService层直接走物理网卡，彻底杜绝定位漂移与支付风控弹窗。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第三类 · 移动端实战：安卓手机开启热点共享给笔记本电脑时，如何把专线网络一起共享出去？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "由于Android系统原生的Wi-Fi热点转发默认不经过VpnService接口，普通未Root安卓手机直接开热点时下联设备依然是直连网络。免Root解决方案是：在安卓客户端设置中开启“允许局域网连接（Allow LAN）”并记下监听端口（如7890），笔记本连上手机热点后，在电脑系统代理中手动填写手机网关IP（通常可在ipconfig查看默认网关）加7890端口即可顺畅共用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第四类 · 速度与流媒体：如何提升速度？为什么朋友测速500Mbps而我只有30Mbps？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "跨境测速差距通常来自三个细节：第一，是否选对了就近入口（南方选深港IPLC，华东华北选沪日IPLC）；第二，家庭路由器是否仍在使用百兆网线或工作在拥挤的2.4GHz Wi-Fi频段（务必切换5GHz频段或千兆有线网口测试）；第三，检查客户端是否误连了标注低带宽限制的备用节点或开启了双重代理链转发。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第四类 · 速度与流媒体：解锁Netflix（奈飞）非自制剧集有哪些关键配置细节？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Netflix会将仅通过机房识别但未获本土信誉的IP降级为“仅能观看Netflix Originals自制剧（如怪奇物语）”，隐藏第三方版权大片。解锁全库需同时满足：1. 在流媒体策略组选择标注原生解锁的港、台、新、日专线；2. 客户端彻底禁用IPv6防止双栈暴露国内位置；3. 浏览器无痕窗口测试以排除历史地域Cookie干扰。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第四类 · 速度与流媒体：观看Disney+怎样匹配繁简中文字幕与杜比视界4K高码率？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Disney+各地区曲库与音轨字幕配置存在差异：新加坡、中国香港与中国台湾三个区域的版权库默认对绝大多数剧集配备官方繁体/简体中文字幕及粤语/国语配音，是最适合华语家庭观影的落地区域；而欧美日节点部分老片仅含英日字幕。建议在客户端单独建立Disney+策略组并固定新加坡或港台IPLC专线。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第四类 · 速度与流媒体：YouTube自动画质总是跳回480P，手动切4K缓冲慢怎么优化？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "YouTube重度依赖UDP QUIC（HTTP/3）协议传输视频块，部分地区家用宽带运营商对跨境UDP实施了激进的丢包限速，导致QUIC连接表现远不如TCP稳定。您可以在Chrome/Edge地址栏输入chrome://flags搜索Experimental QUIC protocol将其设为Disabled强制回退至TCP/TLS传输，配合深港或沪日专线即可实现4K60帧秒开预加载。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第四类 · 速度与流媒体：为什么Spotify、Apple Music海外区或TikTok需要特殊分流策略？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Spotify与音乐流媒体仅在账号注册及每隔14天的属地校验时核对节点国家，日常听歌可直连或走低延迟节点；而TikTok客户端不仅检测出口IP归属地，在移动端还会读取SIM卡MCC运营商国家码与系统语言地区设置，因此移动端刷海外短视频需配合拔卡/免拔卡模块及固定日韩新原生节点使用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第五类 · AI与开发工作流：ChatGPT提示“Access Denied”或频繁要求点击真人验证框怎么解决？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Cloudflare盾与OpenAI风控系统会对短时间内高频更换出口国家、或与大量爬虫共用的脏IP段施加严厉验证。请在Clash或小火箭的AI专属策略组中关闭自动测速切换（URL-Test），改为手动固定（Select）一个延迟稳定的日本、新加坡或美国原生专线节点，并清理浏览器openai.com站点Cookie后重试。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第五类 · AI与开发工作流：使用Cursor、GitHub Copilot、Claude Code等AI编程工具时如何配置最低延迟？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AI代码补全对首Token响应延迟（TTFT）极其敏感，哪怕多出200ms都会打断编码心流。建议在客户端规则中将api.individual.githubcopilot.com、cursor.sh、anthropic.com等API域名单独指向沪日IPLC（日本东京）或深港转新加坡极速IEPL专线，并确保IDE内部HTTP Proxy设置未禁用HTTP/2长连接复用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第五类 · AI与开发工作流：Midjourney、Runway与Sora生成高清大图及视频时为什么预览加载慢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AIGC云端创作平台的前端交互走API接口，但渲染完成后的几十兆无损PNG与MP4视频流往往托管在Cloudflare R2、AWS S3或Discord媒体CDN（media.discordapp.net）独立域名上。请核对分流规则确保上述媒体存储CDN域名同样归入高速IPLC专线组而非误判直连，同时修复MTU黑洞即可满速拉取原图。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第五类 · AI与开发工作流：WSL2（Windows Subsystem for Linux）子系统内如何优雅共享宿主机代理？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在Windows 11新版WSL2中，强烈推荐在用户目录.wslconfig配置文件内写入networkingMode=mirrored开启镜像网络模式，配合autoProxy=true，Linux子系统即可零配置直接复用Windows宿主机的本地127.0.0.1代理监听端口，彻底告别每次重启WSL都要用脚本动态抓取宿主机虚拟网卡IP的繁琐操作。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第六类 · 安全、协议与运维：如何解决连接失败时客户端报错“x509: certificate signed by unknown authority”？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "该报错表明TLS握手阶段收到了非预期签发者的数字证书，常见诱因有三：1. 处于未完成网页登录认证的酒店、机场或校园Captive Portal门户Wi-Fi下，网关拦截了443端口重定向至登录页；2. 公司电脑预装了企业上网行为管理根证书；3. 极少数旧版操作系统根证书库（CA Bundle）多年未更新。切勿盲目开启skip-cert-verify跳过证书验证，应先排查网络劫持源。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第六类 · 安全、协议与运维：开启代理后打国内网游（如无畏契约国服、英雄联盟、永劫无间）延迟飙升怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "当您开启全局TUN透明网卡且未精细排除国服游戏进程时，国服高频UDP对战包可能被送入用户态虚拟网卡栈兜一圈再发出，甚至因游戏服务器使用海外云厂商香港Anycast辅助鉴权而误走代理。打国服竞技游戏前，建议暂时关闭TUN仅保留浏览器系统代理，或将国服游戏主程序（.exe）明确写入PROCESS-NAME,DIRECT直连白名单置顶。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第六类 · 安全、协议与运维：什么是多客户端主备冗余习惯？为什么资深用户电脑上常备两款软件？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "任何单一开源客户端都可能在某次操作系统大版本更新（如macOS或Windows内核补丁）后出现短暂的GUI渲染Bug或虚拟网卡兼容问题。在主力使用Clash Verge Rev的同时，于本地硬盘保留一份免安装绿色版V2rayN或Sing-box安装包及导出的离线订阅备份，一旦主力前端异常，十秒钟即可无缝拉起备用内核，确保跨国会议与生产任务零中断。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第六类 · 安全、协议与运维：飞鸟vpn是否记录用户具体的网页浏览内容或明文通信数据？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "本站倡导严格的最小化元数据安全准则。在标准HTTPS/TLS端到端加密与专线转发机制下，业务报文载荷受目标网站TLS会话密钥保护；控制面板仅统计用于套餐账单结算的出入站字节总量与并发连接计数，不留存具体访问URL内容。有关站点静态架构与隐私边界的完整说明，请随时审阅本站《隐私政策》与《服务条款》。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第六类 · 安全、协议与运维：遇到套餐流量用超、账单续期或极端网络疑难该如何联系技术工单？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "登录飞鸟vpn官方用户控制台后，点击左侧导航栏的“我的工单（Tickets）”即可提交技术支持请求。为帮助值班网络工程师一次性为您定位根因，建议在工单中附上三项关键信息：您所在的省份与宽带运营商（如江苏电信）、当前使用的客户端名称及版本号、以及在本站六维网络检测页截取的状态截图，通常可在极短时间内获得针对性排障回复。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "第六类 · 安全、协议与运维：团队或家庭多设备同时在线时，如何监控哪台设备消耗了大量异常流量？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "若发现月度流量消耗远超日常网页与观影预期，通常是某台桌面电脑开启了Global全局模式后台自动下载Steam几十GB游戏更新、同步OneDrive/iCloud原片图库或运行了BT/PT种子下载任务。您可以在客户端的“连接（Connections）”实时面板按下载总量排序，一眼揪出占用高带宽的具体进程名与目标域名，将其加入DIRECT直连或REJECT拦截规则即可止损。"
+      }
+    }
+  ]
+}
+  </script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="./network-test.html">网络连通性检测</a>
+      <a href="./wiki/index.html">机场百科中心</a>
+      <a href="./sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="./index.html" class="brand-logo">
+      <span class="brand-mark"><img src="assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="./index.html">首页</a></li>
+        <li><a href="./index.html#recommend">机场推荐</a></li>
+        <li><a href="./downloads/clash.html">Clash教程</a></li>
+        <li><a href="./downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="./downloads/index.html">客户端下载</a></li>
+        <li><a href="./articles/index.html">推荐资讯</a></li>
+        <li><a href="./faq.html" class="active">常见问题</a></li>
+        <li><a href="./about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="./index.html">首页</a></li>
+      <li>常见问题与排障知识库</li>
+    </ul>
+    <h1 class="page-title">常见问题中心（FAQ）：从订阅导入、内核调校到防风控的32项权威解答</h1>
+    <div class="page-meta">
+      <span>分类架构：基础认知 / 桌面端排障 / 移动端保活 / 测速与流媒体 / AI与开发工作流 / 安全运维</span>
+      <span>支持关键词即时检索并自动展开匹配答案</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+      <div class="faq-search-wrap" style="margin-bottom:0;flex:1;min-width:280px;">
+        <input type="search" class="search-input" data-faq-search placeholder="输入关键词实时搜索（如：购买 / 导入订阅 / 小地球 / 锁机 / 奈飞 / WSL2 / 证书报错）..." aria-label="搜索FAQ">
+      </div>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <a href="./network-test.html" class="btn btn-primary btn-sm">运行在线六维检测</a>
+        <a href="./downloads/index.html" class="btn btn-secondary btn-sm">前往客户端下载中心</a>
+      </div>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" type="button">1. 第一类 · 基础认知：什么是机场服务？为什么它比自建单台海外云主机更稳定？</button>
+        <div class="faq-answer"><p>自建单台海外VPS采用单一公网IP直连家庭宽带，不仅跨海路由完全暴露在晚高峰拥塞的民用163/4837骨干网上，一旦遭遇端口风控就彻底断联；而专业机场构建了“国内三网BGP高防接入 + 深港/沪日IPLC或IEPL物理专线过境 + 全球数十个多地域原生落地池”的三层弹性架构，通过订阅链接自动下发健康节点与分流规则，兼顾超低抖动与故障秒级自愈。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" type="button">2. 第一类 · 基础认知：如何购买并开通飞鸟vpn专线订阅？支持哪些计费档位？</button>
+        <div class="faq-answer"><p>点击本站导航或底部的官方控制台入口完成邮箱注册后，即可在套餐商店按月度流量需求（从150GB轻量入门、360GB全能标准、800GB极客旗舰到2200GB团队独享）及计费周期（月付、季付9折、年付8折）自助下单。系统在订单完成后毫秒级自动开通节点权限并生成个人专属HTTPS加密订阅地址，全程无需人工等待审核。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">3. 第一类 · 基础认知：拿到账号后从零开始如何使用？标准配置闭环是什么？</button>
+        <div class="faq-answer"><p>完整闭环包含四步：1. 在本站客户端下载中心选择匹配当前系统的原版客户端（Windows选Clash Verge Rev或V2rayN，macOS选Clash桌面版或Sing-box，iOS选Shadowrocket，Android选CMFA）；2. 在控制台复制订阅URL；3. 粘贴至客户端配置栏拉取节点与规则集；4. 启用规则（Rule）分流模式并打开系统代理或TUN开关即可顺畅访问。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">4. 第一类 · 基础认知：如何导入订阅链接？遇到“拉取订阅失败/Network Error”如何急救？</button>
+        <div class="faq-answer"><p>优先使用手动复制粘贴HTTPS订阅URL的方式代替浏览器一键跳转，以规避浏览器弹窗拦截。若客户端拉取时提示SSL握手错误或连接超时，请先关闭当前可能正处于半死锁状态的系统代理开关（确保拉取动作直连发出），核对本机日期时间是否准确，或在手机端临时关闭Wi-Fi使用4G/5G蜂窝流量完成首次配置文件下载。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">5. 第一类 · 基础认知：订阅配置里的自动更新周期设为多少最科学？</button>
+        <div class="faq-answer"><p>建议在客户端配置属性中将自动静默更新间隔设定为1440分钟（即24小时）或开启“每次启动客户端时自动更新”。这样当上游运维团队扩容新地区流媒体节点、切换更优的国内BGP接入IP或升级防污染分流规则时，您的终端都能无感同步最新拓扑，避免因握着数月前的过期入口IP而断连。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">6. 第一类 · 基础认知：如果自己写了自定义直连域名规则，怎么防止更新订阅时被覆盖？</button>
+        <div class="faq-answer"><p>切勿直接用记事本手动修改已下载的远程订阅YAML源文件，因为下一次远程同步会完整重写该文件。正确做法是利用Clash系客户端自带的预处理覆写功能（Parsers / Mixin / Merge Script），或通过Subconverter订阅转换模板挂载外部个人规则片段，从而实现底层节点自动更新与上层私人规则互不干扰。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">7. 第二类 · 桌面端排障：如何配置Clash与Clash Meta内核避免国内网站变慢？</button>
+        <div class="faq-answer"><p>国内网站变慢95%是因为误开了Global（全局代理）模式，导致访问国内CDN也绕地球一圈。请务必在代理面板顶部锁定Rule（规则分流）模式，确保GeoIP中国大陆地址库（CN.mmdb）正常下载，并在DNS设置中将国内常见域名指定由国内加密DoH解析，做到国内微秒级直连、跨境精准走专线。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">8. 第二类 · 桌面端排障：Windows开启代理后系统设置提示“无Internet访问”小地球图标怎么办？</button>
+        <div class="faq-answer"><p>Windows网络连接状态指示器（NCSI）会定期向msftconnecttest探测域名发起检查，当开启Fake-IP或部分代理劫持时可能触发系统误判显示小地球图标，尽管浏览器实际完全能上网。在客户端TUN设置中将msftconnecttest.com与msftncsi.com加入fake-ip-filter豁免白名单，重启网卡开关即可恢复正常的电脑联网图标。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">9. 第二类 · 桌面端排障：为什么关闭桌面代理软件后，Chrome和Edge连百度都打不开？</button>
+        <div class="faq-answer"><p>这是因为您直接在任务管理器强杀了代理进程，或电脑在未正常退出客户端前直接断电关机，导致Windows注册表Internet Settings中的手动代理（127.0.0.1:7890）未能自动清除。只需重新打开客户端再正常关闭一次“系统代理”按钮，或前往Windows“设置 → 网络和Internet → 代理”将“使用代理服务器”拨回关闭即可秒恢复。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">10. 第二类 · 桌面端排障：开启TUN虚拟网卡模式时提示“Wintun驱动创建失败”或权限不足？</button>
+        <div class="faq-answer"><p>TUN透明网关需要在系统设备管理器中挂载虚拟网络适配器，普通受限用户权限无法写入驱动层。请在客户端快捷方式上右键勾选“以管理员身份运行”，或在Clash Verge Rev等现代前端的设置页安装并启用“系统服务模式（Service Mode）”，由常驻后台守护服务接管网卡创建，此后普通启动也能秒开TUN。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">11. 第二类 · 桌面端排障：在公司内网办公电脑上如何让企业OA内网与跨境专线和平共处？</button>
+        <div class="faq-answer"><p>企业内网通常使用10.0.0.0/8、172.16.0.0/12等私有网段及内部私有后缀域名（如*.corp.local）。请不要同时混开企业深信服/SSL VPN与客户端TUN模式以免路由表打架；最稳妥的做法是代理客户端仅开启HTTP系统代理，并在绕过列表（Bypass List）及fake-ip-filter中完整填入公司内网IP段与内部域名后缀。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">12. 第二类 · 桌面端排障：macOS升级系统后客户端无法注入系统代理或弹出恶意软件拦截怎么处理？</button>
+        <div class="faq-answer"><p>开源社区发布的GitHub客户端若未缴纳苹果开发者年费公证，首次运行会触发Gatekeeper隔离提示。请前往macOS“系统设置 → 隐私与安全性”，在底部找到被拦截的应用点击“仍要打开”；若终端存在多款旧版代理遗留的失效Network Extension，请在“网络 → VPN与过滤条件”中彻底移除废弃条目后再激活新客户端。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">13. 第三类 · 移动端实战：如何配置Shadowrocket（小火箭）实现最稳妥的日常连接？</button>
+        <div class="faq-answer"><p>核心口诀是“订阅更节点、配置管分流、全局选Config”。添加订阅URL后，务必在底部“配置”页签启用一份包含中国大陆域名与IP绕行的规则文件，并将首页“全局路由”固定为“配置（Config）”。开启“延迟测试方法：CONNECT或URL-Test”，避免使用不准确的ICMP测速，日常挂后台几乎零额外耗电。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">14. 第三类 · 移动端实战：为什么绝对不能把网购的公共外区Apple ID登录进iPhone系统设置iCloud？</button>
+        <div class="faq-answer"><p>在系统设置顶部的iCloud登录陌生公共账号后，一旦号主或恶意商家在网页端开启“查找我的iPhone”丢失模式，您的手机就会瞬间变成远程锁死砖头并面临敲诈风险！正确且绝对安全的操作是：保持手机系统设置里的个人国区iCloud不动，仅打开蓝色图标“App Store”点击右上角头像退出，登录外区ID下载完小火箭后立即退出换回个人账号。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">15. 第三类 · 移动端实战：iOS端开启代理使用半天后偶发后台静默断开（OOM崩溃）怎么根治？</button>
+        <div class="faq-answer"><p>苹果iOS系统对后台Network Extension隧道进程施加了极其严苛的内存封顶限制（早期15MB，新系统约50MB）。如果您在客户端里导入了包含几十万条去广告与全量域名的巨型规则集，极易撑爆内存被系统内核瞬间强杀。改用精简版分流规则，或切换到支持SRS二进制低内存规则集的Sing-box客户端即可彻底告别静默掉线。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">16. 第三类 · 移动端实战：Android端如何使用“分应用代理”让国内银行、支付与打车软件完全直连？</button>
+        <div class="faq-answer"><p>打开Clash Meta for Android或Sing-box安卓版的网络设置，启用“分应用代理（Access Control / Per-App Proxy）”，推荐选择“黑名单绕过模式（Bypass Selected Apps）”，在应用列表中勾选手机银行、云闪付、支付宝、微信、高德地图与外卖软件。被勾选的应用在系统VpnService层直接走物理网卡，彻底杜绝定位漂移与支付风控弹窗。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">17. 第三类 · 移动端实战：安卓手机开启热点共享给笔记本电脑时，如何把专线网络一起共享出去？</button>
+        <div class="faq-answer"><p>由于Android系统原生的Wi-Fi热点转发默认不经过VpnService接口，普通未Root安卓手机直接开热点时下联设备依然是直连网络。免Root解决方案是：在安卓客户端设置中开启“允许局域网连接（Allow LAN）”并记下监听端口（如7890），笔记本连上手机热点后，在电脑系统代理中手动填写手机网关IP（通常可在ipconfig查看默认网关）加7890端口即可顺畅共用。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">18. 第四类 · 速度与流媒体：如何提升速度？为什么朋友测速500Mbps而我只有30Mbps？</button>
+        <div class="faq-answer"><p>跨境测速差距通常来自三个细节：第一，是否选对了就近入口（南方选深港IPLC，华东华北选沪日IPLC）；第二，家庭路由器是否仍在使用百兆网线或工作在拥挤的2.4GHz Wi-Fi频段（务必切换5GHz频段或千兆有线网口测试）；第三，检查客户端是否误连了标注低带宽限制的备用节点或开启了双重代理链转发。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">19. 第四类 · 速度与流媒体：解锁Netflix（奈飞）非自制剧集有哪些关键配置细节？</button>
+        <div class="faq-answer"><p>Netflix会将仅通过机房识别但未获本土信誉的IP降级为“仅能观看Netflix Originals自制剧（如怪奇物语）”，隐藏第三方版权大片。解锁全库需同时满足：1. 在流媒体策略组选择标注原生解锁的港、台、新、日专线；2. 客户端彻底禁用IPv6防止双栈暴露国内位置；3. 浏览器无痕窗口测试以排除历史地域Cookie干扰。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">20. 第四类 · 速度与流媒体：观看Disney+怎样匹配繁简中文字幕与杜比视界4K高码率？</button>
+        <div class="faq-answer"><p>Disney+各地区曲库与音轨字幕配置存在差异：新加坡、中国香港与中国台湾三个区域的版权库默认对绝大多数剧集配备官方繁体/简体中文字幕及粤语/国语配音，是最适合华语家庭观影的落地区域；而欧美日节点部分老片仅含英日字幕。建议在客户端单独建立Disney+策略组并固定新加坡或港台IPLC专线。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">21. 第四类 · 速度与流媒体：YouTube自动画质总是跳回480P，手动切4K缓冲慢怎么优化？</button>
+        <div class="faq-answer"><p>YouTube重度依赖UDP QUIC（HTTP/3）协议传输视频块，部分地区家用宽带运营商对跨境UDP实施了激进的丢包限速，导致QUIC连接表现远不如TCP稳定。您可以在Chrome/Edge地址栏输入chrome://flags搜索Experimental QUIC protocol将其设为Disabled强制回退至TCP/TLS传输，配合深港或沪日专线即可实现4K60帧秒开预加载。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">22. 第四类 · 速度与流媒体：为什么Spotify、Apple Music海外区或TikTok需要特殊分流策略？</button>
+        <div class="faq-answer"><p>Spotify与音乐流媒体仅在账号注册及每隔14天的属地校验时核对节点国家，日常听歌可直连或走低延迟节点；而TikTok客户端不仅检测出口IP归属地，在移动端还会读取SIM卡MCC运营商国家码与系统语言地区设置，因此移动端刷海外短视频需配合拔卡/免拔卡模块及固定日韩新原生节点使用。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">23. 第五类 · AI与开发工作流：ChatGPT提示“Access Denied”或频繁要求点击真人验证框怎么解决？</button>
+        <div class="faq-answer"><p>Cloudflare盾与OpenAI风控系统会对短时间内高频更换出口国家、或与大量爬虫共用的脏IP段施加严厉验证。请在Clash或小火箭的AI专属策略组中关闭自动测速切换（URL-Test），改为手动固定（Select）一个延迟稳定的日本、新加坡或美国原生专线节点，并清理浏览器openai.com站点Cookie后重试。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">24. 第五类 · AI与开发工作流：使用Cursor、GitHub Copilot、Claude Code等AI编程工具时如何配置最低延迟？</button>
+        <div class="faq-answer"><p>AI代码补全对首Token响应延迟（TTFT）极其敏感，哪怕多出200ms都会打断编码心流。建议在客户端规则中将api.individual.githubcopilot.com、cursor.sh、anthropic.com等API域名单独指向沪日IPLC（日本东京）或深港转新加坡极速IEPL专线，并确保IDE内部HTTP Proxy设置未禁用HTTP/2长连接复用。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">25. 第五类 · AI与开发工作流：Midjourney、Runway与Sora生成高清大图及视频时为什么预览加载慢？</button>
+        <div class="faq-answer"><p>AIGC云端创作平台的前端交互走API接口，但渲染完成后的几十兆无损PNG与MP4视频流往往托管在Cloudflare R2、AWS S3或Discord媒体CDN（media.discordapp.net）独立域名上。请核对分流规则确保上述媒体存储CDN域名同样归入高速IPLC专线组而非误判直连，同时修复MTU黑洞即可满速拉取原图。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">26. 第五类 · AI与开发工作流：WSL2（Windows Subsystem for Linux）子系统内如何优雅共享宿主机代理？</button>
+        <div class="faq-answer"><p>在Windows 11新版WSL2中，强烈推荐在用户目录.wslconfig配置文件内写入networkingMode=mirrored开启镜像网络模式，配合autoProxy=true，Linux子系统即可零配置直接复用Windows宿主机的本地127.0.0.1代理监听端口，彻底告别每次重启WSL都要用脚本动态抓取宿主机虚拟网卡IP的繁琐操作。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">27. 第六类 · 安全、协议与运维：如何解决连接失败时客户端报错“x509: certificate signed by unknown authority”？</button>
+        <div class="faq-answer"><p>该报错表明TLS握手阶段收到了非预期签发者的数字证书，常见诱因有三：1. 处于未完成网页登录认证的酒店、机场或校园Captive Portal门户Wi-Fi下，网关拦截了443端口重定向至登录页；2. 公司电脑预装了企业上网行为管理根证书；3. 极少数旧版操作系统根证书库（CA Bundle）多年未更新。切勿盲目开启skip-cert-verify跳过证书验证，应先排查网络劫持源。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">28. 第六类 · 安全、协议与运维：开启代理后打国内网游（如无畏契约国服、英雄联盟、永劫无间）延迟飙升怎么办？</button>
+        <div class="faq-answer"><p>当您开启全局TUN透明网卡且未精细排除国服游戏进程时，国服高频UDP对战包可能被送入用户态虚拟网卡栈兜一圈再发出，甚至因游戏服务器使用海外云厂商香港Anycast辅助鉴权而误走代理。打国服竞技游戏前，建议暂时关闭TUN仅保留浏览器系统代理，或将国服游戏主程序（.exe）明确写入PROCESS-NAME,DIRECT直连白名单置顶。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">29. 第六类 · 安全、协议与运维：什么是多客户端主备冗余习惯？为什么资深用户电脑上常备两款软件？</button>
+        <div class="faq-answer"><p>任何单一开源客户端都可能在某次操作系统大版本更新（如macOS或Windows内核补丁）后出现短暂的GUI渲染Bug或虚拟网卡兼容问题。在主力使用Clash Verge Rev的同时，于本地硬盘保留一份免安装绿色版V2rayN或Sing-box安装包及导出的离线订阅备份，一旦主力前端异常，十秒钟即可无缝拉起备用内核，确保跨国会议与生产任务零中断。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">30. 第六类 · 安全、协议与运维：飞鸟vpn是否记录用户具体的网页浏览内容或明文通信数据？</button>
+        <div class="faq-answer"><p>本站倡导严格的最小化元数据安全准则。在标准HTTPS/TLS端到端加密与专线转发机制下，业务报文载荷受目标网站TLS会话密钥保护；控制面板仅统计用于套餐账单结算的出入站字节总量与并发连接计数，不留存具体访问URL内容。有关站点静态架构与隐私边界的完整说明，请随时审阅本站《隐私政策》与《服务条款》。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">31. 第六类 · 安全、协议与运维：遇到套餐流量用超、账单续期或极端网络疑难该如何联系技术工单？</button>
+        <div class="faq-answer"><p>登录飞鸟vpn官方用户控制台后，点击左侧导航栏的“我的工单（Tickets）”即可提交技术支持请求。为帮助值班网络工程师一次性为您定位根因，建议在工单中附上三项关键信息：您所在的省份与宽带运营商（如江苏电信）、当前使用的客户端名称及版本号、以及在本站六维网络检测页截取的状态截图，通常可在极短时间内获得针对性排障回复。</p></div>
+      </div>
+      <div class="faq-item closed-init">
+        <button class="faq-question" type="button">32. 第六类 · 安全、协议与运维：团队或家庭多设备同时在线时，如何监控哪台设备消耗了大量异常流量？</button>
+        <div class="faq-answer"><p>若发现月度流量消耗远超日常网页与观影预期，通常是某台桌面电脑开启了Global全局模式后台自动下载Steam几十GB游戏更新、同步OneDrive/iCloud原片图库或运行了BT/PT种子下载任务。您可以在客户端的“连接（Connections）”实时面板按下载总量排序，一眼揪出占用高带宽的具体进程名与目标域名，将其加入DIRECT直连或REJECT拦截规则即可止损。</p></div>
+      </div>
+    </div>
+
+    <div class="callout callout-tip" style="margin-top:2.25rem;">
+      <strong>仍未找到完全吻合的特殊网络环境案例？</strong>您可以前往<a href="./articles/index.html">推荐资讯专栏</a>查阅针对软路由网关、MTU分片黑洞、macOS网络扩展清理等30篇长篇图文手册，或登录<a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a>发起一对一工程师技术工单。
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="./wiki/index.html">机场百科中心</a></li>
+          <li><a href="./articles/index.html">推荐资讯中心</a></li>
+          <li><a href="./network-test.html">在线网络检测</a></li>
+          <li><a href="./faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="./downloads/windows.html">Windows客户端</a></li>
+          <li><a href="./downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="./downloads/android.html">Android客户端</a></li>
+          <li><a href="./downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="./downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="./downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="./about.html">关于我们</a></li>
+          <li><a href="./terms.html">服务条款</a></li>
+          <li><a href="./privacy.html">隐私政策</a></li>
+          <li><a href="./sitemap.html">网站地图</a></li>
+          <li><a href="./rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

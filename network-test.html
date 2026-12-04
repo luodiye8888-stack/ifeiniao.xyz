@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在线网络连通性检测 - 六维TCP/UDP/DNS跨境链路诊断工具 | 飞鸟vpn排障工坊</title>
+  <meta name="description" content="免费在线六维网络连通性检测工具：纯本地探测跨境访问受限状态、运营商SNI流控、设备时钟环境、DoH加密DNS解析、TCP握手RTT耗时及WebRTC UDP穿透，附全套命令行网络修复手册。">
+  <meta name="keywords" content="网络连通性检测,在线网络诊断,DNS污染检测,TCP握手延迟测试,WebRTC泄漏检测,跨境网络排障,飞鸟vpn">
+  <link rel="canonical" href="https://ifeiniao.xyz/network-test.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="在线网络连通性检测 - 六维TCP/UDP/DNS跨境链路诊断工具 | 飞鸟vpn排障工坊">
+  <meta property="og:description" content="免费在线六维网络连通性检测工具：纯本地探测跨境访问受限状态、运营商SNI流控、设备时钟环境、DoH加密DNS解析、TCP握手RTT耗时及WebRTC UDP穿透，附全套命令行网络修复手册。">
+  <meta property="og:url" content="https://ifeiniao.xyz/network-test.html">
+  <meta property="og:site_name" content="飞鸟vpn · 飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="在线网络连通性检测 - 六维TCP/UDP/DNS跨境链路诊断工具 | 飞鸟vpn排障工坊">
+  <meta name="twitter:description" content="免费在线六维网络连通性检测工具：纯本地探测跨境访问受限状态、运营商SNI流控、设备时钟环境、DoH加密DNS解析、TCP握手RTT耗时及WebRTC UDP穿透，附全套命令行网络修复手册。">
+  <link rel="icon" href="./assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "飞鸟vpn 六维在线网络连通性检测工具",
+  "url": "https://ifeiniao.xyz/network-test.html",
+  "applicationCategory": "NetworkingApplication",
+  "operatingSystem": "Web Browser (Windows, macOS, Linux, iOS, Android)",
+  "description": "纯浏览器端执行的跨境网络连通性、运营商SNI流控、DoH加密DNS、TCP握手耗时与WebRTC-UDP状态六维诊断面板。"
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "为什么浏览器检测显示“TCP正常”但“跨境访问受限”？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这说明您的物理光纤网卡、路由器NAT转发以及国内至海外泛播边缘节点的TCP三次握手本身没有硬件故障，但特定国际域名在公网出口遭遇了SNI阻断或黑洞路由。此时无需重装系统网卡驱动，只需启动Clash Meta、Shadowrocket或Sing-box客户端并接入深港/沪日IPLC专线即可立即恢复访问。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "检测面板提示“公共DoH受限”会影响客户端正常分流吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "如果仅在未开启代理的裸连状态下提示公共DoH受限，属于部分地区运营商对境外加密解析IP的常规拦截。只要在代理客户端配置中开启内置DNS模块、启用Fake-IP模式并将远程解析流量置于代理隧道内转发，客户端就能绕过本地运营商拦截获得纯净无污染解析结果。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "UDP检测显示“受限或已保护”会导致视频卡顿吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会影响常规网页与流媒体观看，因为绝大多数HTTPS网页与Netflix、YouTube传输在TCP通道完好时均可自动回退至HTTP/2承载。只有在您需要进行跨国语音会议、联机对战游戏或使用基于QUIC（UDP）的传输协议时，才需要在客户端启用TUN虚拟网卡模式打通全端口UDP转发。"
+      }
+    }
+  ]
+}
+  </script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="./network-test.html">网络连通性检测</a>
+      <a href="./wiki/index.html">机场百科中心</a>
+      <a href="./sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="./index.html" class="brand-logo">
+      <span class="brand-mark"><img src="assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="./index.html">首页</a></li>
+        <li><a href="./index.html#recommend">机场推荐</a></li>
+        <li><a href="./downloads/clash.html">Clash教程</a></li>
+        <li><a href="./downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="./downloads/index.html">客户端下载</a></li>
+        <li><a href="./articles/index.html">推荐资讯</a></li>
+        <li><a href="./faq.html">常见问题</a></li>
+        <li><a href="./about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="./index.html">首页</a></li>
+      <li>在线网络连通性检测与六维诊断台</li>
+    </ul>
+    <h1 class="page-title">六维网络连通性检测与跨境链路自助排障工坊</h1>
+    <div class="page-meta">
+      <span>检测引擎：纯浏览器本地协议栈异步探测（零隐私上传）</span>
+      <span>覆盖维度：跨境可达性 / 运营商流控 / 网卡环境 / DoH解析 / TCP握手 / WebRTC-UDP</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="diag-panel" aria-label="六维交互式网络检测面板">
+      <div class="diag-top">
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:0.25rem;color:var(--text-main);">实时客户端与浏览器链路健康度探针</h2>
+          <p id="diag-summary-text" style="font-size:0.92rem;color:var(--text-secondary);margin:0;">点击右侧按钮启动六维异步探测，支持在“开启代理前”与“开启专线代理后”分别运行以对比分流生效状态。</p>
+        </div>
+        <button type="button" id="start-diag-btn" class="btn btn-primary">开始执行六维网络检测</button>
+      </div>
+
+      <div class="diag-progress" role="progressbar" aria-label="检测进度">
+        <div id="diag-progress-bar" class="diag-progress-bar"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="diag-card" id="diag-restrict">
+          <div class="diag-card-head">
+            <strong>1. 网络是否受到限制</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);margin:0;">探测国际基准轻量端点（HTTP 204）往返响应耗时，判断当前跨境分流隧道是否已成功接管浏览器流量。</p>
+        </div>
+
+        <div class="diag-card" id="diag-isp">
+          <div class="diag-card-head">
+            <strong>2. 运营商是否限制跨境访问</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);margin:0;">交叉比对泛播边缘连通性与国际域名可达性，识别典型国际出口SNI阻断、晚高峰QoS限速或内网防火墙策略。</p>
+        </div>
+
+        <div class="diag-card" id="diag-device">
+          <div class="diag-card-head">
+            <strong>3. 设备配置是否异常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);margin:0;">核查操作系统在线网卡接口类型、系统时区对齐度及本地存储可用性，排查证书时间戳失效诱因。</p>
+        </div>
+
+        <div class="diag-card" id="diag-dns">
+          <div class="diag-card-head">
+            <strong>4. DNS是否异常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);margin:0;">测试公共加密DoH（DNS over HTTPS）通道握手延迟，诊断是否存在本地UDP 53端口解析抢答或污染。</p>
+        </div>
+
+        <div class="diag-card" id="diag-tcp">
+          <div class="diag-card-head">
+            <strong>5. TCP连接是否正常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);margin:0;">测量标准HTTPS/TCP三次握手与TLS密钥协商RTT耗时，评估底层长连接传输通道是否存在严重丢包。</p>
+        </div>
+
+        <div class="diag-card" id="diag-udp">
+          <div class="diag-card-head">
+            <strong>6. UDP连接是否正常</strong>
+            <span class="diag-status status-idle">待检测</span>
+          </div>
+          <p class="diag-detail" style="font-size:0.86rem;color:var(--text-secondary);margin:0;">基于STUN协议收集ICE候选通道，检验语音会议与游戏UDP穿透能力，同时评估WebRTC真实IP防泄漏状态。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-layout" style="padding-top:0.5rem;">
+      <div class="prose">
+        <h2>一、如何科学解读六维检测报告：四种典型状态组合对号入座</h2>
+        <p>很多用户在遇到“网页打不开”或“AI对话突然断流”时，容易盲目重装客户端或反复修改系统网卡参数，反而把原本轻微的配置偏差扩大为系统级断网。借助上方六维检测器的交叉组合结果，我们可以在三十秒内精准定界故障到底出在<strong>本地操作系统层、宽带运营商出口层、还是代理客户端分流层</strong>：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>检测结果特征组合</th>
+                <th>底层故障根因定界</th>
+                <th>标准化修复动作（按优先级执行）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>设备配置正常 + TCP正常 + <strong>跨境访问受限</strong></td>
+                <td>代理客户端未启动、未开启系统代理开关，或浏览器被插件强制设为“直连（Direct）”</td>
+                <td>检查Clash/小火箭是否启用System Proxy或TUN；核查Chrome是否安装了SwitchyOmega插件接管并覆盖了系统代理端口。</td>
+              </tr>
+              <tr>
+                <td>全部远程项均报<strong>直连受阻 / 出口严格管控</strong></td>
+                <td>处于校园网认证网关、企业深信服/防火墙内网，或系统代理指向了一个已退出的失效本地端口</td>
+                <td>若刚刚强制关闭过代理软件，请打开系统网络设置关闭残留的手动代理（127.0.0.1:7890）；内网环境下切换Trojan 443端口专线连接。</td>
+              </tr>
+              <tr>
+                <td>跨境连通（&lt;300ms）但<strong>部分网站加载半截卡死</strong></td>
+                <td>PPPoE拨号叠加TUN封装引发的PMTU分片黑洞，或IPv6双栈旁路抢先发包超时</td>
+                <td>在客户端设置中禁用IPv6解析，并将TUN虚拟网卡的MTU值由1500下调至1400或1360（详见<a href="./articles/mtu-mss-clamping-tcp-optimization.html">MTU黑洞修复指南</a>）。</td>
+              </tr>
+              <tr>
+                <td>跨境连通正常 + <strong>UDP收发正常（暴露本地候选）</strong></td>
+                <td>代理仅工作在HTTP应用层，浏览器WebRTC接口绕过系统代理直接探测到了本地局域网或运营商UDP出口</td>
+                <td>高风控业务（如ChatGPT Plus、跨境电商店铺）建议开启客户端TUN严格路由（strict-route）或安装WebRTC防泄漏控制策略。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、桌面端与移动端底层网络栈黄金排障四步法</h2>
+        <p>当在线面板提示连接超时或高延迟告警时，网络工程师通常遵循“自底向上（物理网卡 → 时间同步 → 本地监听端口 → 远程订阅链路）”的闭环排查顺序，避免无效试错：</p>
+
+        <h3>第一步：校验操作系统NTP时钟同步（解决90%莫名握手失败）</h3>
+        <p>现代跨境加密协议无论是基于TLS 1.3握手的Trojan与Reality，还是启用AEAD头部认证的现代VMess协议，均对客户端与落地服务器之间的UTC时间戳有着严苛校验。双系统切换（如Windows与Linux共存）或主板CMOS电池馈电常导致系统时间快慢偏差超过90秒，此时客户端日志会密集报错<code>tls: bad certificate</code>或<code>invalid user / replay attack</code>。请第一时间进入系统“日期和时间”设置，点击<strong>“立即同步Internet时间”</strong>并确认时区设为<code>UTC+8 北京/上海</code>。</p>
+
+        <h3>第二步：终端命令行快速定位本地监听与DNS分流状态</h3>
+        <p>不确定客户端内核是否真正启动并监听在指定端口，或者怀疑本地DNS被安全软件劫持？您可以在Windows PowerShell或macOS终端中执行以下无害只读诊断指令：</p>
+        <pre><code># 1. 检查本地代理监听端口（以常见 7890 混合端口为例）是否处于 LISTENING 状态
+netstat -ano | findstr 7890
+
+# 2. 绕过浏览器缓存，直接验证经过本地代理端口的跨境 HTTPS 握手状态码与耗时
+curl.exe -I -x http://127.0.0.1:7890 https://www.cloudflare.com/cdn-cgi/trace
+
+# 3. 核验 Fake-IP 是否生效（若返回 198.18.x.x 网段说明客户端透明 DNS 接管成功）
+nslookup www.youtube.com</code></pre>
+        <p>如果<code>curl -x</code>命令能够迅速返回<code>HTTP/2 200</code>响应头，而浏览器依然打不开网页，则100%属于浏览器自身代理扩展冲突、安全DNS设置覆盖或QUIC实验性协议干扰，无需折腾节点订阅。</p>
+
+        <h3>第三步：清理残留系统代理注册表与损坏的Winsock目录</h3>
+        <p>在Windows电脑上同时安装过多款不同加速器（如游戏加速器、企业内网客户端与多款Clash分支）极易引起LSP分层服务提供程序或Wintun网卡驱动抢占。若遇到关闭所有代理软件后国内网页也提示“无法连接到代理服务器”，可在管理员终端依次运行网络栈软重置命令：<code>ipconfig /flushdns</code> 清空污染缓存，必要时执行 <code>netsh winsock reset</code> 后重启计算机，即可将网卡恢复至出厂纯净状态。</p>
+
+        <h3>第四步：切换多线BGP专线入口应对晚高峰跨网拥塞</h3>
+        <p>如果白天测速飞快，唯独每晚20:30至23:00出现TCP握手耗时突破800ms，根源往往在于您当前选用了公网直连节点，或南方宽带误连了北方绕行入口。此时应当打开客户端节点面板，优先切换至架构隔离公网国际出口的<strong>深港IPLC</strong>或<strong>沪日IEPL</strong>专线组，并在订阅页面执行一次手动更新以获取最新动态调度的BGP高防接入IP。</p>
+
+        <h2>三、防泄漏安全加固核查：DNS、WebRTC与IPv6三道防线</h2>
+        <p>对于依赖纯净海外网络环境开展AIGC研发、学术投稿或跨国商务协作的用户而言，“能连上”只是及格线，“零身份特征侧漏”才是核心安全准则。完成基础连通后，请务必核对以下三项加固指标：</p>
+        <ul>
+          <li><strong>杜绝本地明文DNS侧漏：</strong>在Clash Meta（Mihomo）或Sing-box配置中启用<code>enhanced-mode: fake-ip</code>，并将<code>nameserver-policy</code>中的大陆域名指向国内DoH，其余未命中跨境查询强制经由代理解析，防止本地ISP记录完整境外访问域名清单。</li>
+          <li><strong>阻断IPv6双栈旁路直连：</strong>国内三大运营商家庭光纤普遍已默认下发公网IPv6前缀。若客户端规则仅拦截IPv4流量，浏览器访问Google或Netflix时会遵循Happy Eyeballs算法优先经由本地IPv6裸连出境，瞬间暴露真实归属地。在客户端总设置中将<code>ipv6: false</code>关闭是最稳妥的工程实践（详见<a href="./articles/webrtc-ipv6-leak-prevention-guide.html">全方位防泄漏指南</a>）。</li>
+          <li><strong>收敛浏览器WebRTC探测面：</strong>如无需在浏览器网页端直接发起P2P音视频通话，可在浏览器隐私设置或借助扩展将WebRTC传输策略限制为“仅使用代理接口（Disable non-proxied UDP）”，彻底封堵STUN服务器回传内网网卡地址。</li>
+        </ul>
+
+        <div class="callout">
+          <strong>需要即插即用的高稳定IPLC/IEPL专线测试样本？</strong>如果您已完成本地客户端排查，确认瓶颈来自老旧节点线路拥塞，可前往<a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a>获取支持Clash Meta、Shadowrocket与Sing-box一键导入的多线BGP专线订阅，或先前往<a href="./downloads/index.html">客户端下载中心</a>核对最新版内核版本。
+        </div>
+
+        <h2>四、网络检测常见疑问解答</h2>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-question" type="button">1. 为什么浏览器检测显示“TCP正常”但“跨境访问受限”？</button>
+            <div class="faq-answer"><p>这说明您的物理光纤网卡、路由器NAT转发以及国内至海外泛播边缘节点的TCP三次握手本身没有硬件故障，但特定国际域名在公网出口遭遇了SNI阻断或黑洞路由。此时无需重装系统网卡驱动，只需启动Clash Meta、Shadowrocket或Sing-box客户端并接入深港/沪日IPLC专线即可立即恢复访问。</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button">2. 检测面板提示“公共DoH受限”会影响客户端正常分流吗？</button>
+            <div class="faq-answer"><p>如果仅在未开启代理的裸连状态下提示公共DoH受限，属于部分地区运营商对境外加密解析IP的常规拦截。只要在代理客户端配置中开启内置DNS模块、启用Fake-IP模式并将远程解析流量置于代理隧道内转发，客户端就能绕过本地运营商拦截获得纯净无污染解析结果。</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button">3. UDP检测显示“受限或已保护”会导致视频卡顿吗？</button>
+            <div class="faq-answer"><p>不会影响常规网页与流媒体观看，因为绝大多数HTTPS网页与Netflix、YouTube传输在TCP通道完好时均可自动回退至HTTP/2承载。只有在您需要进行跨国语音会议、联机对战游戏或使用基于QUIC（UDP）的传输协议时，才需要在客户端启用TUN虚拟网卡模式打通全端口UDP转发。</p></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="doc-sidebar">
+        <div class="toc-box">
+          <div class="toc-title">本页排障目录</div>
+          <ul class="toc-list" data-auto-toc></ul>
+        </div>
+        <div class="toc-box">
+          <div class="toc-title">关联深度排障长文</div>
+          <ul class="toc-list">
+            <li><a href="./articles/systematic-network-troubleshooting-tree.html">全平台网络连接异常排查决策树</a></li>
+            <li><a href="./articles/mtu-mss-clamping-tcp-optimization.html">网页打开半截卡住：MTU黑洞修复</a></li>
+            <li><a href="./articles/webrtc-ipv6-leak-prevention-guide.html">封堵WebRTC、IPv6与DNS外泄指南</a></li>
+            <li><a href="./articles/windows-uwp-loopback-tun-troubleshooting.html">Windows微软商店与虚拟网卡排障</a></li>
+            <li><a href="./downloads/index.html">下载各系统纯净原版客户端 →</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="./wiki/index.html">机场百科中心</a></li>
+          <li><a href="./articles/index.html">推荐资讯中心</a></li>
+          <li><a href="./network-test.html">在线网络检测</a></li>
+          <li><a href="./faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="./downloads/windows.html">Windows客户端</a></li>
+          <li><a href="./downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="./downloads/android.html">Android客户端</a></li>
+          <li><a href="./downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="./downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="./downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="./about.html">关于我们</a></li>
+          <li><a href="./terms.html">服务条款</a></li>
+          <li><a href="./privacy.html">隐私政策</a></li>
+          <li><a href="./sitemap.html">网站地图</a></li>
+          <li><a href="./rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="./assets/js/main.js" defer></script>
+<script src="./assets/js/network-test.js" defer></script>
+</body>
+</html>

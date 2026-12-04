@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>隐私政策与本地诊断数据安全说明 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="飞鸟vpn节点百科隐私保护原则：零账号追踪静态架构、浏览器本地网络检测数据不上传承诺与信息安全规范。">
+  <meta name="keywords" content="隐私政策,零日志原则,数据安全保护,网络检测隐私说明,飞鸟vpn隐私">
+  <link rel="canonical" href="https://ifeiniao.xyz/privacy.html">
+  <link rel="icon" href="./assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="./rss.xml">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261204-purple">
+  
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="./network-test.html">网络连通性检测</a>
+      <a href="./wiki/index.html">机场百科中心</a>
+      <a href="./sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="./index.html" class="brand-logo">
+      <span class="brand-mark"><img src="assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="./index.html">首页</a></li>
+        <li><a href="./index.html#recommend">机场推荐</a></li>
+        <li><a href="./downloads/clash.html">Clash教程</a></li>
+        <li><a href="./downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="./downloads/index.html">客户端下载</a></li>
+        <li><a href="./articles/index.html">推荐资讯</a></li>
+        <li><a href="./faq.html">常见问题</a></li>
+        <li><a href="./about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs"><li><a href="./index.html">首页</a></li><li>隐私政策</li></ul>
+    <h1 class="page-title">隐私政策与最小化数据处理声明</h1>
+    <p class="section-desc">我们深知网络工具用户对数字隐私的高度重视，本站从底层采用纯静态零追踪架构设计。</p>
+  </div>
+</section>
+<main class="container-narrow prose" style="padding:2.5rem 1.25rem 4rem;">
+  <h2>一、纯静态无状态访问原则</h2>
+  <p>本站采用纯静态 HTML、原生 CSS 与轻量本地 JavaScript 构建，不设站内强制注册登录弹窗，不嵌入侵入式第三方跨站广告追踪画像脚本，也不向访问者的设备请求地理位置、通讯录、摄像头或剪贴板读取等敏感浏览器权限。您在本站阅读所有教程、检索常见问题或切换价格周期视图均完全在本地浏览器内存中离线响应完成。</p>
+
+  <h2>二、在线网络检测工具的数据安全机制</h2>
+  <p>当您主动使用本站 <a href="./network-test.html">在线网络连通性检测</a> 功能时，页面脚本仅在您的浏览器沙盒内直接向公开标准测试端点（如 Cloudflare Trace、公共204连通端点及标准STUN服务器）发起连接耗时测量与WebRTC候选类型判断：</p>
+  <ul>
+    <li>所有RTT毫秒数、网络接口类型及UDP候选状态仅实时渲染在您当前屏幕界面供您自行参考；</li>
+    <li>本站服务器<strong>不会收集、不会存储、亦不会回传</strong>您的真实公网IP地址、运营商归属、内网拓扑或诊断报告结果；</li>
+    <li>关闭或刷新检测网页后，当次浏览器内存中的临时测试状态即刻销毁。</li>
+  </ul>
+
+  <h2>三、基础访问日志与Cookie说明</h2>
+  <p>与所有标准互联网静态Web站点一致，托管边缘CDN节点在处理HTTP请求时可能会短暂记录基础脱敏连接元数据（如请求路径与HTTP状态码）仅用于防御恶意CC洪水攻击与保障页面高可用分发，不做任何个人身份关联分析。本站不使用持久化追踪Cookie。</p>
+
+  <h2>四、客户端使用过程中的个人OpSec建议</h2>
+  <p>为全方位守护您的跨境通信安全，除了本站自身的最小化数据设计外，我们也郑重提醒每位用户：切勿将包含个人专属鉴权UUID或Token的机场订阅链接张贴在公开社交平台；定期检查客户端是否启用了Fake-IP或加密DoH以防本地运营商DNS嗅探；如需了解外部合作控制台的账户隐私条款，可在跳转后查阅对应服务面板的隐私说明，或阅读本站 <a href="./terms.html">服务条款</a> 与 <a href="./about.html">关于我们</a>。</p>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="./wiki/index.html">机场百科中心</a></li>
+          <li><a href="./articles/index.html">推荐资讯中心</a></li>
+          <li><a href="./network-test.html">在线网络检测</a></li>
+          <li><a href="./faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="./downloads/windows.html">Windows客户端</a></li>
+          <li><a href="./downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="./downloads/android.html">Android客户端</a></li>
+          <li><a href="./downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="./downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="./downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="./about.html">关于我们</a></li>
+          <li><a href="./terms.html">服务条款</a></li>
+          <li><a href="./privacy.html">隐私政策</a></li>
+          <li><a href="./sitemap.html">网站地图</a></li>
+          <li><a href="./rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

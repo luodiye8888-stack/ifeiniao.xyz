@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于我们：飞鸟vpn知识库定位、技术评测标准与文档维护准则 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="了解飞鸟vpn节点百科的内容建设初衷、跨境专线客观评测体系、开源代理客户端文档规范与长期免年份常青维护理念。">
+  <meta name="keywords" content="关于飞鸟vpn,网络加速知识库,专线评测标准,代理工具文档中心,技术团队介绍">
+  <link rel="canonical" href="https://ifeiniao.xyz/about.html">
+  <link rel="icon" href="./assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="./rss.xml">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261204-purple">
+  
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="./network-test.html">网络连通性检测</a>
+      <a href="./wiki/index.html">机场百科中心</a>
+      <a href="./sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="./index.html" class="brand-logo">
+      <span class="brand-mark"><img src="assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="./index.html">首页</a></li>
+        <li><a href="./index.html#recommend">机场推荐</a></li>
+        <li><a href="./downloads/clash.html">Clash教程</a></li>
+        <li><a href="./downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="./downloads/index.html">客户端下载</a></li>
+        <li><a href="./articles/index.html">推荐资讯</a></li>
+        <li><a href="./faq.html">常见问题</a></li>
+        <li><a href="./about.html" class="active">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs"><li><a href="./index.html">首页</a></li><li>关于我们</li></ul>
+    <h1 class="page-title">关于我们：构建专业、克制、实用的跨境网络知识库</h1>
+    <p class="section-desc" style="max-width:760px;margin-top:0.5rem;">以工程实测替代空洞口号，系统沉淀代理内核配置、骨干网专线原理与多终端排障经验。</p>
+  </div>
+</section>
+<main class="container-narrow prose" style="padding:2.5rem 1.25rem 4rem;">
+  <h2>一、站点定位与内容初衷</h2>
+  <p>飞鸟节点百科与排障工坊定位于中立、严谨的专线网络评测及客户端故障诊断手册。我们持续跟踪深港IPLC、沪日IEPL与电信CN2 GIA等主流跨境通道在晚高峰时段的延迟抖动与丢包表现，帮助用户建立科学的选型标准与自主排障能力。</p>
+  <p>长期以来，中文互联网上的跨境网络与代理工具资讯往往呈现出两极分化：一端是充斥着夸张营销词汇却毫无技术细节的单页推广广告，新手看完依然不知道什么是Rule分流、为什么开着代理却打不开终端命令；另一端则是高度碎片化的开源仓库英文Issue讨论，普通用户面对满屏YAML或JSON报错无从下手。为了填补这一空白，我们将本站打造为兼具「机场百科词典」「Clash与Shadowrocket实操中心」「客户端安全导航」以及「浏览器实时连通性检测」四位一体的综合性技术站点。</p>
+
+  <h2>二、我们的专线架构与评测基准</h2>
+  <p>在衡量任何跨境加速服务（包括本站重点实测与推荐的基础设施品牌 <strong>飞鸟vpn</strong>）时，我们始终坚持用客观可复现的工程指标说话，拒绝单纯比拼表面峰值带宽或节点列表长度：</p>
+  <ul>
+    <li><strong>国内多线BGP就近接入能力</strong>：考察华南、华东、华北电信、联通与移动三网用户接入国内中转入口时的首跳物理延迟与跨网损耗。</li>
+    <li><strong>过境物理专线纯净度（IPLC / IEPL / CN2 GIA）</strong>：重点监测晚间20:00至23:30国际出口高峰期的RTT抖动标准差与重传丢包率，确保实时语音、SSH终端与超清流媒体不卡顿。</li>
+    <li><strong>出口IP声誉与流媒体/AI解锁质量</strong>：持续核查港、日、新、台、美、欧核心节点对Netflix非自制剧、Disney+、YouTube Premium及ChatGPT/Claude生产力接口的稳定兼容表现。</li>
+    <li><strong>开源生态标准兼容性</strong>：推崇全面兼容Mihomo（Clash Meta）、Sing-box、Shadowrocket与V2rayN等公开可审计开源客户端的服务架构，保障用户本地设备安全可控。</li>
+  </ul>
+
+  <h2>三、文档编写规范与长期维护承诺</h2>
+  <p>本站所有客户端教程、协议剖析与故障排查专题均遵循严苛的原创编写准则：每一篇配置说明均提供真实可验证的参数结构与排错路径；每一份下载指引均明确区分芯片架构与系统权限边界；同时全站内置纯前端无后端记录的 <a href="./network-test.html">六维网络连通性检测工具</a>，方便读者在不安装任何插件的情况下先行诊断本地DNS、TCP与UDP健康度。</p>
+
+  <div class="callout callout-tip">
+    <strong>快速探索本站核心板块</strong>
+    建议新读者依次浏览 <a href="./wiki/index.html">机场百科中心</a> 建立底层概念，随后前往 <a href="./downloads/index.html">客户端下载中心</a> 完成设备配置，遇到个性化场景需求时在 <a href="./articles/index.html">推荐资讯中心</a> 检索深度长文，或直接前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 体验高可用IEPL专线网络。
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="./wiki/index.html">机场百科中心</a></li>
+          <li><a href="./articles/index.html">推荐资讯中心</a></li>
+          <li><a href="./network-test.html">在线网络检测</a></li>
+          <li><a href="./faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="./downloads/windows.html">Windows客户端</a></li>
+          <li><a href="./downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="./downloads/android.html">Android客户端</a></li>
+          <li><a href="./downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="./downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="./downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="./about.html">关于我们</a></li>
+          <li><a href="./terms.html">服务条款</a></li>
+          <li><a href="./privacy.html">隐私政策</a></li>
+          <li><a href="./sitemap.html">网站地图</a></li>
+          <li><a href="./rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

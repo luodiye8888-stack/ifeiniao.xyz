@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /articles/
+Allow: /downloads/
+Allow: /wiki/
+
+Sitemap: https://ifeiniao.xyz/sitemap.xml

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>客户端下载中心：Windows/Mac/Android/iOS全平台代理工具与配置手册 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="汇总Windows、macOS、Android、iOS全平台主流开源代理客户端下载指南与图文配置手册，涵盖Clash、Clash Meta、Shadowrocket、V2rayN与Sing-box完整安装实操。">
+  <meta name="keywords" content="客户端下载中心,Clash下载,Shadowrocket教程,V2rayN下载,Sing-box客户端,全平台代理软件导航,飞鸟vpn客户端">
+  <link rel="canonical" href="https://ifeiniao.xyz/downloads/index.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "新手第一次配置跨境加速，每个平台最推荐优先装哪一款客户端？", "acceptedAnswer": {"@type": "Answer", "text": "Windows与macOS电脑端最推荐装内置Mihomo内核的 Clash Verge Rev（界面现代直观、一键开TUN）；Android手机推荐 Clash Meta for Android 或 Sing-box；iPhone与iPad推荐外区商店下载 Shadowrocket（付费经典）或 Sing-box VT（免费官方开源）。"}}, {"@type": "Question", "name": "为什么一定要从正规开源渠道或飞鸟vpn面板下载客户端？", "acceptedAnswer": {"@type": "Answer", "text": "搜索引擎前排常出现假冒「Clash中文官网」「小火箭破解版」的钓鱼站点，这类篡改版软件可能植入剪贴板木马或窃取你的订阅链接。通过本中心指引核对架构并在飞鸟vpn官方控制台获取纯净包与一键订阅是最安全的做法。"}}, {"@type": "Question", "name": "同一条飞鸟vpn订阅链接可以在电脑和手机客户端同时导入使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全可以。飞鸟vpn采用自适应智能订阅网关，无论是Windows上的V2rayN/Clash、Mac上的Mihomo还是iPhone上的Shadowrocket，导入后台提供的对应订阅链接均可自动解析全部专线节点并支持多终端同时在线。"}}, {"@type": "Question", "name": "客户端下载安装好之后为什么还不能直接访问海外网站？", "acceptedAnswer": {"@type": "Answer", "text": "开源代理客户端本身相当于一台「智能路由器外壳」，不包含远端专线服务器。你需要将飞鸟vpn的高速节点订阅导入软件并开启「规则分流（Rule）」与「系统代理」开关，才能真正打通跨境加速链路。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html" class="active">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li>客户端下载中心</li>
+    </ul>
+    <h1 class="page-title">全平台代理客户端下载与配置手册中心</h1>
+    <p class="section-desc" style="max-width:780px;margin-top:0.5rem;">围绕安装部署零报错、系统权限合规配置、防IP/DNS泄漏加固及疑难断流自检，本工坊手册提供图文拆解与闭环排障方案。 本中心覆盖桌面端与移动端九大核心工具专题，每份独立手册均配备架构选型表、分步导入教程、界面参数图解与常见报错自检方案。</p>
+  </div>
+</section>
+
+<main class="container" style="padding:2.75rem 1.25rem 4rem;">
+  <div class="section-header">
+    <span class="eyebrow">Platform & Kernel Matrix</span>
+    <h2 class="section-title">按操作系统与内核选择独立客户端指南</h2>
+    <p class="section-desc">点击对应卡片即可阅读完整的安装部署流程、截图参数说明与高阶分流技巧。如需一键获取配套专线节点订阅，可直接访问 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a>。</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+          <div class="card-meta"><span class="tag">Windows 10 / Windows 11 (x64 &amp; ARM64)</span></div>
+          <h3 class="card-title"><a href="./windows.html">Windows客户端安装与排障手册</a></h3>
+          <p class="card-body">Windows桌面平台是目前代理生态最丰富、内核性能释放最彻底的终端环境。主流方案以基于Mihomo内核的现代化图形客户端（如Clash Verge Rev）以及支持Xray/Sing-box双核心切换的V2rayN为代表。相比传统单通...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./windows.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Android 8.0 及以上</span></div>
+          <h3 class="card-title"><a href="./android.html">Android客户端安装与防断连手册</a></h3>
+          <p class="card-body">在Android移动生态中，代理客户端依托系统原生的 Android VpnService 接口创建本地虚拟隧道，无需Root权限即可接管全机App与移动浏览器的TCP/UDP流量。当前最稳定、协议兼容性最完整的主力工具为 Clash ...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./android.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">macOS 12 Monterey 及以上</span></div>
+          <h3 class="card-title"><a href="./macos.html">MacOS客户端安装与排障手册</a></h3>
+          <p class="card-body">macOS凭借出色的类Unix终端生态与硬件能效比，深受软件工程师、设计师与科研群体青睐。在macOS平台上，主流桌面客户端已全面提供 Apple Silicon（aarch64原生编译，无需Rosetta转译）与 Intel（x64）...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./macos.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">iOS 15 / iPadOS 15 及以上系统</span></div>
+          <h3 class="card-title"><a href="./ios.html">iOS端安装与防闪退排障手册</a></h3>
+          <p class="card-body">由于苹果App Store分区合规政策，中国大陆区商店未上架通用网络代理工具。因此在iPhone与iPad设备上使用跨境网络加速服务，核心前提是通过非国区（如美区、港区或日区）App Store获取合规客户端——其中口碑最稳健的付费经典...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./ios.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Windows / macOS / Linux / Android 全平台图形端</span></div>
+          <h3 class="card-title"><a href="./clash.html">Clash安装配置与排错指南</a></h3>
+          <p class="card-body">Clash是中文跨境网络领域普及度最高、规则分流体系最成熟的跨平台代理客户端家族。它首创了直观的 YAML 声明式配置文件标准，将远端节点池（Proxies）、多级策略组（Proxy-Groups）与从上至下顺序匹配的分流规则表（Rul...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./clash.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Windows / macOS / Linux / Android / OpenWrt 全架构支持</span></div>
+          <h3 class="card-title"><a href="./clash-meta.html">Clash Meta升级迁移手册</a></h3>
+          <p class="card-body">随着早期原版Clash核心归档停更，社区全面演进并正式更名为 Mihomo（即广为人知的 Clash Meta 内核）。Mihomo不仅100%向下兼容传统Clash YAML语法，更原生集成了 VLESS-XTLS-Reality、H...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./clash-meta.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">iOS 14+ / iPadOS 14+ / macOS</span></div>
+          <h3 class="card-title"><a href="./shadowrocket.html">Shadowrocket安装配置与疑难排障手册</a></h3>
+          <p class="card-body">Shadowrocket（被广大中文用户亲切称为「小火箭」）是iOS与iPadOS平台上历史最悠久、协议跟进最迅速、性能极其稳健的标杆级网络代理工具。它以极低的系统资源占用实现了对Shadowsocks、VMess、VLESS-Real...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./shadowrocket.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Windows 10/11 &amp; Linux &amp; macOS (.NET桌面跨平台版)</span></div>
+          <h3 class="card-title"><a href="./v2rayn.html">V2rayN安装配置与排错手册</a></h3>
+          <p class="card-body">V2rayN是桌面平台（尤其是Windows与Linux桌面端）功能极度扎实、透明度极高的老牌开源图形客户端。步入现代跨平台重构阶段后，新版V2rayN不仅换上了清爽流畅的Avalonia跨平台界面，更原生融合了 Xray-core 与...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./v2rayn.html">进入手册 →</a>
+          </div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">iOS / macOS / Android / Windows / Linux / Apple TV 全生态统一</span></div>
+          <h3 class="card-title"><a href="./sing-box.html">SingBox安装配置与排错指南</a></h3>
+          <p class="card-body">Sing-box被业界誉为代理工具领域的「瑞士军刀」与下一代跨平台通用平台。不同于其他软件各自为政的社区套壳生态，Sing-box由核心团队亲自打造了覆盖 iOS、macOS、Android、Windows、Linux 乃至 Apple...</p>
+          <div class="card-footer">
+            <span>含安装步骤 + 界面图解</span>
+            <a href="./sing-box.html">进入手册 →</a>
+          </div>
+        </div>
+  </div>
+
+  <section style="margin-top:3.5rem;">
+    <div class="section-header">
+      <span class="eyebrow">Selection Matrix</span>
+      <h2 class="section-title">主流客户端能力与适用场景横向对比</h2>
+      <p class="section-desc">不同客户端在底层内核、规则语法、内存占用与虚拟网卡接管能力上各有侧重，按下表对号入座可少走弯路：</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>客户端 / 内核名称</th><th>支持操作系统</th><th>配置文件规范</th><th>TUN透明代理</th><th>核心优势与推荐人群</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><a href="./windows.html">Clash Verge Rev</a></strong></td><td>Windows / macOS / Linux</td><td>YAML / MRS</td><td>原生内置服务模式</td><td>界面清爽现代，内置Mihomo内核，桌面办公与开发首选</td></tr>
+          <tr><td><strong><a href="./clash-meta.html">Mihomo (Clash Meta)</a></strong></td><td>全桌面端 / Android / 软路由</td><td>YAML / MRS</td><td>高性能三层接管</td><td>支持Reality等全系现代协议、域名嗅探与uTLS指纹伪装</td></tr>
+          <tr><td><strong><a href="./shadowrocket.html">Shadowrocket</a></strong></td><td>iOS / iPadOS / Apple芯片Mac</td><td>订阅 / .conf模块</td><td>iOS Network Extension</td><td>协议兼容极广、延迟测试精准、按需连接省电稳健</td></tr>
+          <tr><td><strong><a href="./v2rayn.html">V2rayN</a></strong></td><td>Windows / Linux / macOS</td><td>通用订阅 / JSON</td><td>调用Sing-box核心</td><td>支持Xray与Sing-box双核自由切换，单节点测速与路由极透明</td></tr>
+          <tr><td><strong><a href="./sing-box.html">Sing-box 官方端</a></strong></td><td>iOS / Android / Mac / Apple TV</td><td>结构化 JSON / SRS</td><td>跨平台统一TUN栈</td><td>苹果商店完全免费无广告，极低内存占用，客厅Apple TV神器</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section style="margin-top:3.5rem;">
+    <div class="section-header">
+      <span class="eyebrow">Safety & Setup Notes</span>
+      <h2 class="section-title">客户端安全获取原则与部署前准备事项</h2>
+    </div>
+    <div class="prose">
+      <p>在跨境网络加速的实际使用过程中，客户端软件的纯净度直接关系到操作系统底层通信安全。由于开源代理工具遵循GPL或MIT等开源协议公开源代码，互联网上存在大量第三方重打包站点甚至捆绑推广插件的非官方修改版。我们强烈建议所有读者遵循三项基本安全准则：第一，认准各开源项目明确的芯片指令集包名（例如Windows选x64、苹果M芯片选aarch64/arm64、主流安卓手机选arm64-v8a）；第二，切勿在iPhone的系统设置iCloud主账号位置登录来路不明的共享Apple ID；第三，妥善保管自己的专属订阅Token链接，不在公开论坛或工单截图中暴露完整订阅URL。</p>
+      <p>完成客户端安装后，若遇到本地运营商网络环境复杂、校园网端口封锁或DNS抢答污染，可随时使用站内 <a href="../network-test.html">六维在线网络检测页面</a> 快速排查本地TCP/UDP与加密DNS连通情况，或前往 <a href="../articles/index.html">推荐资讯中心</a> 查阅针对流媒体解锁、AI生产力优化及协议调优的三十篇深度专题文章。</p>
+    </div>
+  </section>
+
+  <section style="margin-top:3rem;">
+    <h2 class="section-title" style="margin-bottom:1.25rem;">客户端选型与下载常见问题</h2>
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-question" type="button">新手第一次配置跨境加速，每个平台最推荐优先装哪一款客户端？</button><div class="faq-answer"><p>Windows与macOS电脑端最推荐装内置Mihomo内核的 Clash Verge Rev（界面现代直观、一键开TUN）；Android手机推荐 Clash Meta for Android 或 Sing-box；iPhone与iPad推荐外区商店下载 Shadowrocket（付费经典）或 Sing-box VT（免费官方开源）。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">为什么一定要从正规开源渠道或飞鸟vpn面板下载客户端？</button><div class="faq-answer"><p>搜索引擎前排常出现假冒「Clash中文官网」「小火箭破解版」的钓鱼站点，这类篡改版软件可能植入剪贴板木马或窃取你的订阅链接。通过本中心指引核对架构并在飞鸟vpn官方控制台获取纯净包与一键订阅是最安全的做法。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">同一条飞鸟vpn订阅链接可以在电脑和手机客户端同时导入使用吗？</button><div class="faq-answer"><p>完全可以。飞鸟vpn采用自适应智能订阅网关，无论是Windows上的V2rayN/Clash、Mac上的Mihomo还是iPhone上的Shadowrocket，导入后台提供的对应订阅链接均可自动解析全部专线节点并支持多终端同时在线。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">客户端下载安装好之后为什么还不能直接访问海外网站？</button><div class="faq-answer"><p>开源代理客户端本身相当于一台「智能路由器外壳」，不包含远端专线服务器。你需要将飞鸟vpn的高速节点订阅导入软件并开启「规则分流（Rule）」与「系统代理」开关，才能真正打通跨境加速链路。</p></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

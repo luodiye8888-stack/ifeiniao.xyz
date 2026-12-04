@@ -1,0 +1,64 @@
+# 飞鸟vpn · 节点百科与网络排障工坊
+
+> 系统化拆解IPLC、IEPL与CN2 GIA专线原理，提供全平台客户端安装排错手册与防泄漏安全加固指南。
+
+本站定位为中文跨境网络加速知识库、代理协议百科与多平台客户端配置导航中心，围绕 Clash、Clash Meta (Mihomo)、Shadowrocket、V2rayN、Sing-box 等主流开源工具及 BGP/CN2 GIA/IPLC/IEPL 专线技术提供深度原创文档与本地化网络检测工具。
+
+## 核心导航入口
+- [首页](https://ifeiniao.xyz/index.html): 跨境网络加速原理、主流代理工具导览、节点选型标准与30项高频问答总览
+- [在线网络检测](https://ifeiniao.xyz/network-test.html): 浏览器端六维连通性自检工具（跨境受限、运营商流控、设备配置、DNS污染、TCP延迟、UDP/WebRTC状态）
+- [机场百科中心](https://ifeiniao.xyz/wiki/index.html): 线路等级（IPLC/IEPL/CN2）、传输协议（Trojan/VMess/Reality）与分流机制系统词典
+- [客户端下载中心](https://ifeiniao.xyz/downloads/index.html): Windows、macOS、Android、iOS全平台客户端安装配置手册汇总
+- [推荐资讯中心](https://ifeiniao.xyz/articles/index.html): 30篇独立深度技术教程、专线评测与故障排查文章索引
+- [常见问题中心](https://ifeiniao.xyz/faq.html): 订阅导入、规则分流、流媒体解锁与连接排错问答库
+
+## 客户端独立手册
+- [Windows客户端指南](https://ifeiniao.xyz/downloads/windows.html): 桌面端系统代理与TUN虚拟网卡完整部署教程
+- [Android客户端指南](https://ifeiniao.xyz/downloads/android.html): 安卓端分应用代理与后台保活省电设置
+- [MacOS客户端指南](https://ifeiniao.xyz/downloads/macos.html): Apple Silicon与Intel双架构客户端及网络扩展配置
+- [iOS配置教程](https://ifeiniao.xyz/downloads/ios.html): iPhone与iPad端外区获取客户端及按需连接实操
+- [Clash下载与配置](https://ifeiniao.xyz/downloads/clash.html): YAML策略组与规则分流经典入门指南
+- [Clash Meta教程](https://ifeiniao.xyz/downloads/clash-meta.html): Mihomo内核嗅探、Fake-IP与新型协议支持详解
+- [Shadowrocket教程](https://ifeiniao.xyz/downloads/shadowrocket.html): iOS小火箭订阅管理、模块重写与分流调优
+- [V2rayN教程](https://ifeiniao.xyz/downloads/v2rayn.html): Windows平台Xray与Sing-box双核心切换及路由表管理
+- [Sing-box教程](https://ifeiniao.xyz/downloads/sing-box.html): 跨平台统一JSON配置与SRS二进制规则集实战
+
+## 深度技术与评测专题文章（30篇）
+- [机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务](https://ifeiniao.xyz/articles/how-to-choose-reliable-airport.html): 站在跨境链路运维工程视角，抛开节点数量与低价噱头，通过入口BGP质量、过境专线等级、IP信誉、倍率透明度与开源兼容性五大硬指标筛选耐用机场。
+- [硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道](https://ifeiniao.xyz/articles/objective-airport-testing-metrics.html): 从软路由、桌面PC与移动手机终端测速硬件瓶颈差异切入，教你科学读懂机场测评中的延迟抖动拓扑、流媒体AI解锁矩阵与多线程吞吐曲线背后的门道。
+- [机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端](https://ifeiniao.xyz/articles/avoid-airport-security-privacy-risks.html): 权衡几块钱侥幸省钱心理与核心数字资产安全代价，深入揭露免费代理嗅探、强制安装根证书MITM劫持与搜索广告盗版客户端木马的运作内幕及加固指南。
+- [特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的](https://ifeiniao.xyz/articles/all-weather-airport-stability-secrets.html): 从跨境握手报文抗封锁与物理链路隔离切入，揭秘为何每逢特殊网络收紧期普通节点大面积失联，而采用多线BGP入口与IEPL专线冗余池的高端机场依然稳如泰山。
+- [高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型](https://ifeiniao.xyz/articles/ultra-fast-iplc-airport-recommendations.html): 从一次8K视频剪辑云协作与多设备抢带宽卡顿现场切入，实测拆解百兆日常轻量流与千兆工作室并发级IPLC/IEPL高速专线的分级标准与选型方案。
+- [Clash订阅转换与远程配置教程：自定义分组策略、注入个人直连规则且不被更新覆盖](https://ifeiniao.xyz/articles/clash-profile-subconverter-mastery.html): 用配置文件热更新覆盖机制数据切入，手把手掌握现代Clash客户端Merge/Mixin扩展模板与本地安全订阅转换技巧，永久保留个人自定义直连与分组规则。
+- [Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路](https://ifeiniao.xyz/articles/clash-meta-tun-dns-hijack-setup.html): 打破点开TUN按钮就万事大吉的认知盲区，深度拆解Mihomo内核auto-route、strict-route、auto-detect-interface与DNS劫持防死锁环路的底层调校方法。
+- [Shadowrocket自动化进阶：搭配iOS快捷指令实现连入指定Wi-Fi自动开关代理与切换节点](https://ifeiniao.xyz/articles/shadowrocket-url-scheme-shortcuts.html): 顺着iOS系统自动化演进脉络，实战配置Shadowrocket URL Scheme与苹果自带快捷指令（Shortcuts），实现连入指定Wi-Fi、打开特定App自动开关代理与秒切节点。
+- [V2ray路由策略深度调优：AsIs、IPIfNonMatch与IPOnDemand三种域名解析策略实测对比](https://ifeiniao.xyz/articles/v2ray-custom-routing-domain-strategy.html): 对比网页快刷、精准IP黑白名单与零DNS泄漏三类诉求，深度拆解V2ray与Xray路由引擎中AsIs、IPIfNonMatch和IPOnDemand三种域名策略的底层差异。
+- [Sing-box二进制规则集教程：迁移传统Geosite至轻量SRS格式大幅降低移动端内存占用](https://ifeiniao.xyz/articles/sing-box-rule-set-srs-binary-guide.html): 通过三组灵魂提问剖析传统大体积geoip/geosite.db导致手机后台OOM闪退的根源，手把手教你迁移至Sing-box现代轻量级.srs二进制规则集大幅降低内存占用。
+- [按场景精准匹配节点选择指南：网页浏览、4K观影、AI对话与外贸运营的最佳地区矩阵](https://ifeiniao.xyz/articles/smart-node-selection-by-use-case.html): 站在全业务流量调度工程视角，打破所有任务共用单一节点的粗糙做法，为日常检索、超清影院、AI高频工作流与跨境电商店铺制定最佳地区节点分工矩阵。
+- [深港IPLC与沪日IPLC线路介绍：南北方宽带用户就近接入物理专线入口的延迟优化逻辑](https://ifeiniao.xyz/articles/iplc-shenzhen-hongkong-shanghai-tokyo.html): 从华南华北跨省骨干网路由距离差异切入，深入对比深港IPLC与沪日IPLC两条黄金跨境专线的地理拓扑，指导南北方宽带用户就近接入压缩15~30ms无谓延迟。
+- [IEPL真专线与普通NAT公网中转深度对比：从晚间丢包率与抖动标准差看清一分钱一分货](https://ifeiniao.xyz/articles/iepl-dedicated-circuit-vs-nat-relay.html): 从专线硬件采购成本与实际体验差异切入，用晚高峰丢包率与RTT抖动标准差实测对比IEPL真以太网专线与廉价NAT公网端口转发中转的本质代差。
+- [CN2线路全解析：详解GT半程加速与GIA双程精品网在跨太平洋链路上的本质代差](https://ifeiniao.xyz/articles/cn2-gia-enterprise-route-anatomy.html): 从AS自治域BGP宣告与数据包跳数特征切入，深度解剖电信CN2 GT与CN2 GIA在省际汇聚、国际海缆与北美POP节点的全流程代差，附真实排错指南。
+- [遇到Netflix提示正在使用代理或解锁器怎么办？六步排查IP污染、IPv6泄漏与分流冲突](https://ifeiniao.xyz/articles/netflix-proxy-detected-error-fix.html): 从一次周末打开奈飞突然弹出您似乎正在使用代理或解锁器报错现场切入，手把手通过六步闭环排查IP污染、IPv6双栈泄漏、DNS分裂与分流冲突。
+- [Disney+原生流媒体解锁进阶：匹配最佳语言字幕区与高帧率杜比视界播放的网络配置](https://ifeiniao.xyz/articles/disney-plus-multi-audio-subtitles-unlock.html): 用流媒体音轨字幕CDN分片与码率数据切入，对比Disney+香港、台湾、新加坡与美日区的语言字幕差异，手把手调校高帧率杜比视界零缓冲网络配置。
+- [ChatGPT高频重度用户访问指南：固定纯净出口地区、防止频繁人机验证的网络环境构建](https://ifeiniao.xyz/articles/chatgpt-plus-team-stable-ip-guide.html): 打破频繁切换节点能防追踪的反常识误区，手把手指导ChatGPT Plus、Pro与Team重度高频用户构建固定纯净出口IP与干净浏览器环境，彻底告别风控弹盾与降智。
+- [Midjourney、Sora与云端AI创作工具网络优化：提升高清大图加载与长任务轮询稳定性](https://ifeiniao.xyz/articles/ai-image-video-generation-network-tips.html): 顺着AIGC从文生图到文生视频的带宽流量演进切入，实战解决Midjourney Discord四宫格大图刷不出、Sora/Runway高清视频预览卡顿与参考图上传超时难题。
+- [跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复](https://ifeiniao.xyz/articles/mtu-mss-clamping-tcp-optimization.html): 对比小体积Ping秒通与大体积网页图片卡死的反常场景，深入图解PPPoE拨号叠加加密隧道引发的PMTU黑洞原理，手把手通过MTU探测与MSS钳制根治疑难卡顿。
+- [全平台网络连接异常排查决策树：从本地网卡、客户端日志到订阅服务器状态的闭环诊断](https://ifeiniao.xyz/articles/systematic-network-troubleshooting-tree.html): 通过三组核心诊断分叉问题构建全平台代理连接排障决策树，教你读懂客户端报错日志、HTTP状态码与本地回环自检，五分钟独立搞定99%网络故障。
+- [主流代理协议横向评测：在弱网丢包、高带宽吞吐与移动省电三个维度谁才是综合优解](https://ifeiniao.xyz/articles/lightweight-vs-heavy-proxy-protocols.html): 站在传输工程实测视角，横向评测Shadowsocks、VMess、Trojan、VLESS-Reality与Hysteria2在弱网抗丢包、千兆CPU吞吐与手机省电续航三大维度的真实表现。
+- [Trojan协议连接排错详解：深入解析SNI域名匹配、证书链校验与ALPN协商机制](https://ifeiniao.xyz/articles/trojan-tls-sni-certificate-troubleshooting.html): 从Windows、macOS与移动端系统根证书库差异切入，深度拆解Trojan协议TLS握手全流程中的SNI字段对齐、证书链过期/中间人拦截与ALPN协商报错修复。
+- [Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护](https://ifeiniao.xyz/articles/vmess-alterid-zero-modern-security.html): 从服务端内存膨胀成本与密码学抗重放安全权衡切入，彻底讲清为什么现代VMess协议必须将alterId强制归零并全面启用AEAD认证加密头部保护。
+- [Reality协议抗探测原理拆解：详解TLS 1.3零特征转发如何抵御主动探测与特征识别](https://ifeiniao.xyz/articles/reality-tls13-handshake-camouflage.html): 从TLS 1.3握手扩展与证书透明度日志（CT Log）泄露特征切入，深度拆解VLESS-Reality如何借用权威大站真实握手消除服务端指纹并防御主动扫描探测。
+- [跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄](https://ifeiniao.xyz/articles/webrtc-ipv6-leak-prevention-guide.html): 从一次打开Whoer匿名度自检发现评分跌至60%的真实漏网现场切入，手把手教你封堵WebRTC STUN探测、国内运营商IPv6旁路直连与DNS泄漏三大隐私缺口。
+- [macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置](https://ifeiniao.xyz/articles/macos-network-extension-clash-guide.html): 用macOS睡眠唤醒重连毫秒数与System Extension进程数据切入，详解清理失效VPN过滤器残留、修复合盖休眠断网以及Apple芯片原生终端加速方案。
+- [Windows平台疑难杂症克星：解决微软商店无法联网、UWP回环限制与虚拟网卡驱动冲突](https://ifeiniao.xyz/articles/windows-uwp-loopback-tun-troubleshooting.html): 破除重装Windows系统才能修好微软商店断网的误区，深入解析AppContainer本地回环隔离机制，手把手解决UWP无法联网、Wintun驱动冲突与系统代理异常。
+- [家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计](https://ifeiniao.xyz/articles/router-openwrt-openclash-passwall-tips.html): 顺着家庭全屋透明网关演进脉络，深入剖析OpenWrt软路由部署OpenClash（Meta内核）、Nikki与Passwall时的国内CDN绕行大坑、规则集瘦身与DNS防环路黄金架构。
+- [即时通讯与频道大体积媒体加速技巧：配置客户端SOCKS5本地桥接与数据中心精准分流](https://ifeiniao.xyz/articles/telegram-mtproto-media-speedup-guide.html): 对比文字消息秒发与频道百兆高清视频转圈加载的场景反差，深入解析即时通讯MTProto多数据中心（DC1~DC5）IP直连机制，手把手配置SOCKS5本地桥接与精准分流。
+- [构建永不失联的个人跨境网络工具箱：主备客户端冗余配置、离线安装包留存与网络自检习惯](https://ifeiniao.xyz/articles/subscription-backup-multi-client-strategy.html): 通过三组极端断联应急提问，手把手教你构建永不失联的个人跨境网络高可用工具箱：主备双客户端共存、本地离线安装包归档与常态化六维自检习惯。
+
+## 站点合规与索引
+- [关于我们](https://ifeiniao.xyz/about.html)
+- [服务条款](https://ifeiniao.xyz/terms.html)
+- [隐私政策](https://ifeiniao.xyz/privacy.html)
+- [网站地图](https://ifeiniao.xyz/sitemap.html)
+- [XML站点地图](https://ifeiniao.xyz/sitemap.xml)
+- [RSS订阅源](https://ifeiniao.xyz/rss.xml)

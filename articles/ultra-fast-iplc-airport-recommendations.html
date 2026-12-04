@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="从一次8K视频剪辑云协作与多设备抢带宽卡顿现场切入，实测拆解百兆日常轻量流与千兆工作室并发级IPLC/IEPL高速专线的分级标准与选型方案。">
+  <meta name="keywords" content="百兆千兆节点对比,高速专线分级,超清视频秒加载,低抖动高速线路,极速跨境体验">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/ultra-fast-iplc-airport-recommendations.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型", "description": "从一次8K视频剪辑云协作与多设备抢带宽卡顿现场切入，实测拆解百兆日常轻量流与千兆工作室并发级IPLC/IEPL高速专线的分级标准与选型方案。", "keywords": "百兆千兆节点对比,高速专线分级,超清视频秒加载,低抖动高速线路,极速跨境体验", "articleSection": "高速机场推荐", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/ultra-fast-iplc-airport-recommendations.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型", "item": "https://ifeiniao.xyz/articles/ultra-fast-iplc-airport-recommendations.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "季付和年付除了价格折扣外，每月流量怎么重置？", "acceptedAnswer": {"@type": "Answer", "text": "无论是季付还是年付，系统每满一个自然计费月周期都会准时自动将你的高速流量额度满血重置归零重计，不用担心一年流量一次花光。"}}, {"@type": "Question", "name": "如果某个月临时下载大模型把流量用超了会直接扣银行卡钱吗？", "acceptedAnswer": {"@type": "Answer", "text": "绝对不会产生任何超额自动扣费！本站推荐的预付费套餐用满当月配额后仅自动暂停通道保护账单安全，无任何天价超额账单风险，可随时自主决定是否手动重置或升级。"}}, {"@type": "Question", "name": "家里500M宽带，买再快的机场最多也只能跑到500M吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的，最终测速上限受你家宽带运营商签约带宽硬天花板限制（500M宽带约合60MB/s下载极限），优质高速专线的意义在于让你在晚高峰也能100%跑满自家签约的每一兆宽带不缩水！"}}, {"@type": "Question", "name": "多台设备用同一个账号时，网速是平分还是各自独立？", "acceptedAnswer": {"@type": "Answer", "text": "只要未超出所选套餐的总端口峰值与你自己家里宽带的总容量，手机和电脑动态按需共享满速带宽，FQ公平队列会确保谁都不会卡死对方。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=高速机场推荐">返回分类：高速机场推荐</a></li>
+    </ul>
+    <h1 class="page-title">高速机场推荐与专线分级：从百兆日常轻量流到千兆工作室级并发带宽的实测选型</h1>
+    <div class="page-meta">
+      <span class="tag">高速机场推荐</span>
+      <span>专题编号：#05</span>
+      <span>关联词：百兆千兆节点对比 · 高速专线分级 · 超清视频秒加载 · 低抖动高速线路 · 极速跨境体验</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>还原一个现代数字家庭与SOHO工作室极常见的带宽挤兑现场：晚上九点客厅电视正放着Netflix 4K杜比视界大片，卧室平板在刷YouTube 4K评测，而书房里的你刚在终端敲下命令拉取一份15GB的海外AI模型镜像——如果用的是一条单口上限仅50Mbps的普通入门线路，客厅电视画面立刻掉回马赛克糊画质，你的终端进度条也慢得像蜗牛爬！搞清楚 **百兆轻量级、五百兆进阶主力级与千兆工作室并发级IPLC/IEPL高速专线** 的真实承载边界，才能按需配出随时随地一点即开的极速快感。</p>
+    </div>
+
+    <section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-1">真实配置范例：可直接复用的高速机场推荐与百兆至千兆工作室级专线带宽分级选型代码片段与参数注释</h2>
+  <p>下方提供一张直观的「并发业务所需真实带宽叠加速算表」与网卡物理协商速率自检命令：</p><pre><code># 1. 多设备同时在线真实带宽需求速算参考：
+# - 1台 Apple TV 播放 Netflix 4K HDR        ≈ 20 ~ 25 Mbps
+# - 1台电脑流畅拖拽 YouTube 4K 60fps HDR    ≈ 45 ~ 65 Mbps (瞬时预载突发可达 150 Mbps)
+# - 1台手机进行 ChatGPT 实时语音 + 刷图文   ≈  2 ~  8 Mbps
+# - 1台工作站高速拉取 GitHub / AI 模型包    ≈ 200 ~ 800 Mbps (弹性吃满剩余通道)
+
+# 2. [Windows PowerShell] 一秒检查你的电脑网线/Wi-Fi物理握手速率是否被卡在了百兆(100Mbps)：
+Get-NetAdapter | Where-Object Status -eq &quot;Up&quot; | Select-Object Name, InterfaceDescription, LinkSpeed</code></pre><p>无数号称千兆宽带跑不过95Mbps的冤案，运行上面那行 `Get-NetAdapter` 一看 `LinkSpeed` 赫然写着 `100 Mbps`——原来墙里预埋网线水晶头只通了四芯或插在了光猫百兆旧口上！换根六类跳线瞬间飙上900Mbps！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-2">为何高速机场推荐与百兆至千兆工作室级专线带宽分级选型会直接决定跨境网络的实际体验？</h2>
+  <p>很多人买家庭宽带时毫不犹豫从200M升级到了1000M光纤，但在配跨境加速节点时却忽略了木桶短板效应：如果中间过境那根管道口子太窄或晚高峰超售严重，你家里的千兆Wi-Fi 6路由器就算天线再多也只能干瞪眼。</p><p>反过来，如果平时只是单部手机查查英文网页和聊文字AI，盲目去买最昂贵的TB级商业套餐也是一种不必要的性能闲置。</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./disney-plus-multi-audio-subtitles-unlock.html">Disney+原生流媒体解锁进阶：匹配最佳语言字幕区与高帧率杜比视界播放的网络配置</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-3">多维横向对比：高速机场推荐与百兆至千兆工作室级专线带宽分级选型主流技术方案优劣势与适用矩阵</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>飞鸟套餐应用场景分级</th><th>典型适配人群</th><th>推荐并发带宽期望</th><th>核心专线体验亮点</th></tr></thead><tbody><tr><td>入门轻量方案</td><td>学生查文献、日常AI问答、手机冲浪</td><td>100 ~ 300 Mbps 轻快秒开</td><td>低门槛畅享真BGP+IEPL零丢包底座</td></tr>
+<tr><td>标准主力方案 [热门]</td><td>全栈程序员、4K流媒体影迷、多端用户</td><td>300 ~ 600 Mbps 均衡满血</td><td>兼顾大额流量余量与全区原生流媒体解锁</td></tr>
+<tr><td>高级发烧方案</td><td>8K影音玩家、AIGC模型创作者、家庭共享</td><td>500 ~ 1000 Mbps 极速狂飙</td><td>充裕高速配额，多台大屏同时刷4K零卡顿</td></tr>
+<tr><td>企业/工作室方案</td><td>跨境电商矩阵、直播推流、研发小团队</td><td>千兆级高并发冗余保障</td><td>支持多终端高并发在线与商业级SLA稳定度</td></tr></tbody></table></div><p>丰俭由人、底层同享高品质专线基因，按自己的设备规模与月度流量胃口对号入座即可。</p>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-4">高频疑问精讲：关于高速机场推荐与百兆至千兆工作室级专线带宽分级选型的进阶实操问答</h2>
+  <p>围绕「高速机场推荐与百兆至千兆工作室级专线带宽分级选型」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">季付和年付除了价格折扣外，每月流量怎么重置？</button><div class="faq-answer"><p>无论是季付还是年付，系统每满一个自然计费月周期都会准时自动将你的高速流量额度满血重置归零重计，不用担心一年流量一次花光。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">如果某个月临时下载大模型把流量用超了会直接扣银行卡钱吗？</button><div class="faq-answer"><p>绝对不会产生任何超额自动扣费！本站推荐的预付费套餐用满当月配额后仅自动暂停通道保护账单安全，无任何天价超额账单风险，可随时自主决定是否手动重置或升级。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">家里500M宽带，买再快的机场最多也只能跑到500M吗？</button><div class="faq-answer"><p>是的，最终测速上限受你家宽带运营商签约带宽硬天花板限制（500M宽带约合60MB/s下载极限），优质高速专线的意义在于让你在晚高峰也能100%跑满自家签约的每一兆宽带不缩水！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">多台设备用同一个账号时，网速是平分还是各自独立？</button><div class="faq-answer"><p>只要未超出所选套餐的总端口峰值与你自己家里宽带的总容量，手机和电脑动态按需共享满速带宽，FQ公平队列会确保谁都不会卡死对方。</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="GUIDE">
+  <h2 id="mod-5">分步实操指南：从零完成高速机场推荐与百兆至千兆工作室级专线带宽分级选型标准化部署与调优</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>盘点家庭/个人并发高峰设备数与最高画质需求定档</strong><p>单人日常学习办公+偶尔4K选入门或标准套餐即享满血IEPL速度；家里有Apple TV客厅影院或每天拉取Docker/AI大文件的开发者直接选标准或高级大流量档位最从容。</p></li>
+<li class="step-item"><strong>优选港、新、日近距低RTT专线释放本地千兆宽带极限</strong><p>由于TCP窗口扩张速度受往返延迟制约，追求跑满500M~1000M极致下载峰值时，优先点选物理距离最近的深港IPLC/IEPL（20ms级）或沪日专线（38ms级）。</p></li>
+<li class="step-item"><strong>检查网线规格（超五类/六类）与5GHz 160MHz频宽连接</strong><p>无线测速想突破500Mbps，需确保手机电脑连接在路由器的 `_5G` 高频Wi-Fi上（协议握手速率达1200Mbps或2400Mbps），台式机确认网卡属性显示 `1.0 Gbps / 2.5 Gbps` 全双工（百兆旧网线会死锁在94Mbps！）。</p></li>
+<li class="step-item"><strong>客户端启用System/Mixed高性能协议栈降低CPU瓶颈</strong><p>在跑超过500Mbps超高速流时，桌面客户端TUN堆栈推荐选 `Mixed` 或 `System`，避免纯软件模拟栈消耗过多单核CPU。</p></li></ol>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-6">运行机制透视：高速机场推荐与百兆至千兆工作室级专线带宽分级选型在数据包层面的完整工作流</h2>
+  <p>飞鸟vpn之所以能在高并发突发场景下依然实现「网页0.2秒开、4K视频指哪打哪零缓冲」，靠的是后端 **万兆汇聚母口 + 动态公平队列（FQ-CoDel / Cake）智能调度**：当同一条IEPL专线上有人正在拉取几十GB大文件时，小包优先队列会确保其他用户的DNS查询、网页首屏握手与AI流式对话享有零排队的VIP超车特权！</p><p>配合客户端开启多线程并发拨号与硬件AES-NI加速，单用户突发下行可轻松喂饱主流500M至1000M家庭光纤。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">核心脉络复盘：高速机场推荐与百兆至千兆工作室级专线带宽分级选型关键工程原则与调优要点总结</h2>
+  <p>纵观全文对高速机场推荐与百兆至千兆工作室级专线带宽分级选型的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>按并发终端数与4K/AI大文件下载频率科学匹配入门、标准、高级或企业档位；</li>
+<li>测速卡94Mbps必查 `Get-NetAdapter` 物理网口百兆限速陷阱，优先使用5GHz高频Wi-Fi或六类网线；</li>
+<li>依托近距深港/沪日IEPL专线与公平队列调度，实现多设备同屏满载依然网页秒开。</li></ul><p>将上述原则与 <a href="./ai-image-video-generation-network-tips.html">Midjourney、Sora与云端AI创作工具网络优化：提升高清大图加载与长任务轮询稳定性</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">下一步行动路线：验证高速机场推荐与百兆至千兆工作室级专线带宽分级选型效果与跨设备协同建议</h2>
+  <p>跨设备协同规划收束建议：让客厅电视与主力开发主机通过有线千兆网口吃满高速专线吞吐，随身手机与平板专注低功耗移动分流，一套合理定档的高速订阅即可轻松撑起全场景极速数字生活。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/macos.html">MacOS客户端配置手册</a>、<a href="../downloads/clash.html">Clash规则分流核心教程</a> 与 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=高速机场推荐" class="btn btn-outline btn-sm">返回「高速机场推荐」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./all-weather-airport-stability-secrets.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</strong>
+      </a>
+      <a href="./clash-profile-subconverter-mastery.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>Clash订阅转换与远程配置教程：自定义分组策略、注入个人直连规则且不被更新覆盖</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">Disney+解锁</span></div>
+          <h3 class="card-title"><a href="./disney-plus-multi-audio-subtitles-unlock.html">Disney+原生流媒体解锁进阶：匹配最佳语言字幕区与高帧率杜比视界播放的网络配置</a></h3>
+          <div class="card-footer"><a href="./disney-plus-multi-audio-subtitles-unlock.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">ChatGPT访问指南</span></div>
+          <h3 class="card-title"><a href="./chatgpt-plus-team-stable-ip-guide.html">ChatGPT高频重度用户访问指南：固定纯净出口地区、防止频繁人机验证的网络环境构建</a></h3>
+          <div class="card-footer"><a href="./chatgpt-plus-team-stable-ip-guide.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">AI工具网络优化</span></div>
+          <h3 class="card-title"><a href="./ai-image-video-generation-network-tips.html">Midjourney、Sora与云端AI创作工具网络优化：提升高清大图加载与长任务轮询稳定性</a></h3>
+          <div class="card-footer"><a href="./ai-image-video-generation-network-tips.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./mtu-mss-clamping-tcp-optimization.html">跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复</a></h3>
+          <div class="card-footer"><a href="./mtu-mss-clamping-tcp-optimization.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">网络连接异常排查</span></div>
+          <h3 class="card-title"><a href="./systematic-network-troubleshooting-tree.html">全平台网络连接异常排查决策树：从本地网卡、客户端日志到订阅服务器状态的闭环诊断</a></h3>
+          <div class="card-footer"><a href="./systematic-network-troubleshooting-tree.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

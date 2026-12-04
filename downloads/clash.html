@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clash安装配置与排错指南：读懂Direct/Rule/Global三大模式与常见报错修复 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="Clash安装配置与排错指南：读懂Direct/Rule/Global三大模式与常见报错修复。涵盖Clash跨平台规则分流客户端体系环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。">
+  <meta name="keywords" content="Clash下载,Clash配置教程,Clash使用指南,YAML分流规则,Clash订阅导入,飞鸟vpn Clash教程">
+  <link rel="canonical" href="https://ifeiniao.xyz/downloads/clash.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Clash跨平台规则分流客户端体系", "operatingSystem": "Windows / macOS / Linux / Android 全平台图形端", "applicationCategory": "NetworkingApplication", "description": "Clash安装配置与排错指南：读懂Direct/Rule/Global三大模式与常见报错修复。涵盖Clash跨平台规则分流客户端体系环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Clash里的 Global（全局）、Rule（规则）、Direct（直连）到底有什么区别？", "acceptedAnswer": {"@type": "Answer", "text": "Direct代表所有流量均不经过代理；Global代表不分国内外所有流量统统塞进单一指定节点（会导致国内网站变慢且浪费套餐流量）；Rule则严格按照分流表实现国内直连、海外加速，是唯一推荐的日常常驻模式。"}}, {"@type": "Question", "name": "导入订阅时提示 YAML syntax error 或 invalid mode 报错怎么回事？", "acceptedAnswer": {"@type": "Answer", "text": "说明你误将Base64通用链接导入了不支持自动转换的旧版Clash，或者订阅中包含新协议而客户端内核版本过老。请在飞鸟vpn后台复制Clash Meta专用订阅或升级至内置Mihomo内核的新版客户端。"}}, {"@type": "Question", "name": "为什么手动在「自动选择」组里点选节点点不动？", "acceptedAnswer": {"@type": "Answer", "text": "带有 URL-Test 标识的自动选择策略组由内核根据定时测速结果全自动接管，不支持人工锁死；如需手动指定某个节点，请在「节点选择（Select类型）」主策略组中点击切换。"}}, {"@type": "Question", "name": "开启Clash后本地局域网NAS（如 192.168.1.x）访问变慢怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "检查是否开启了Global全局模式；切回Rule模式并确认系统代理绕过列表中包含 192.168.0.0/16 私有网段即可跑满内网千兆速率。"}}, {"@type": "Question", "name": "多久更新一次Clash订阅比较合适？", "acceptedAnswer": {"@type": "Answer", "text": "建议开启客户端自带的每12至24小时自动静默更新订阅功能，这样当飞鸟vpn运维团队扩容新专线入口或优化流媒体解锁路由时，你的客户端能第一时间无感同步最新节点池。"}}, {"@type": "Question", "name": "Clash支持按电脑上的具体exe软件名称进行分流吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全支持！桌面版Clash具备 PROCESS-NAME 规则匹配能力，可在扩展规则中写明 PROCESS-NAME,chrome.exe,Proxy 或将特定国内游戏进程强制指向 DIRECT 直连。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html" class="active">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li><a href="./index.html">客户端下载中心</a></li>
+      <li>Clash跨平台规则分流客户端体系</li>
+    </ul>
+    <h1 class="page-title">Clash安装配置与排错指南：读懂Direct/Rule/Global三大模式与常见报错修复</h1>
+    <div class="page-meta">
+      <span class="tag">专线测评与系统排障工坊视角</span>
+      <span>适用环境：Windows / macOS / Linux / Android 全平台图形端</span>
+      <span>文档标准：分步实操 + 界面图解 + 排障核查</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="callout callout-info">
+      <strong>导读与环境适配说明</strong>
+      围绕安装部署零报错、系统权限合规配置、防IP/DNS泄漏加固及疑难断流自检，本工坊手册提供图文拆解与闭环排障方案。 在开始安装前，建议先准备好有效的远程策略订阅凭据，或前往 <a href="../network-test.html">在线网络检测工具</a> 了解当前宽带与DNS基础连通状态。
+    </div>
+
+    <h2 id="overview">一、平台架构概览与软件选型说明</h2>
+    <p>Clash是中文跨境网络领域普及度最高、规则分流体系最成熟的跨平台代理客户端家族。它首创了直观的 YAML 声明式配置文件标准，将远端节点池（Proxies）、多级策略组（Proxy-Groups）与从上至下顺序匹配的分流规则表（Rules）融为一体，使用户无需每次访问国内或海外网站时手动开关代理，真正实现「一次导入订阅、全天候无感智能分流」。</p>
+    <p>在标准Clash工作流中，每一笔网络请求进入本地监听端口后，都会依次经过域名规则（DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD）、地理位置IP库（GEOIP,CN）以及兜底规则（MATCH）的毫秒级匹配。配合飞鸟vpn云端预设的多维度策略组，不仅能实现国内流量100%本地直连，还能让流媒体、即时通讯与AI大模型各自走最匹配的独立区域专线。</p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>评估维度</th><th>技术规格与运行参数说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>核心软件方案</strong></td><td>Clash跨平台规则分流客户端体系</td></tr>
+          <tr><td><strong>兼容系统版本</strong></td><td>Windows / macOS / Linux / Android 全平台图形端</td></tr>
+          <tr><td><strong>支持代理协议</strong></td><td>Trojan / VLESS-XTLS-Reality / VMess-AEAD / Shadowsocks / Hysteria2 / TUIC</td></tr>
+          <tr><td><strong>分流引擎特性</strong></td><td>支持远程订阅自动同步、Rule规则分流、GeoIP/GeoSite本地直连与Fake-IP防污染解析</td></tr>
+          <tr><td><strong>推荐订阅配套</strong></td><td>原生兼容飞鸟vpn全专线智能分组订阅（自动下发港日新美IEPL/IPLC高可用策略）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin:1.6rem 0;border-color:var(--accent);">
+      <div class="card-meta"><span class="badge">官方入口与订阅获取</span><span>安全直达 · 多终端通用</span></div>
+      <h3 class="card-title">获取客户端安装包与飞鸟vpn专属高速订阅</h3>
+      <p class="card-body">客户端程序本身仅作为开源本地分流调度器运行，需导入高速专线节点订阅方可建立跨境加速通道。注册登录飞鸟vpn官方控制台后，不仅可在面板「使用文档 / 客户端下载」栏目获取经过哈希校验的各平台纯净安装包镜像，还能一键同步预置好流媒体与AI分流策略的专属订阅链接。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary">前往飞鸟vpn控制台获取客户端与订阅</a>
+        <a href="./index.html" class="btn btn-secondary">切换其他系统平台客户端</a>
+        <a href="../wiki/index.html" class="btn btn-outline">查阅协议与专线百科</a>
+      </div>
+    </div>
+
+    <h2 id="install-steps">二、分步安装与订阅导入完整教程</h2>
+    <p>请严格按照以下六个标准化步骤依次操作。绝大多数初次连接异常均源于跳过了权限授予、选错了系统芯片架构或忘记将出站模式设定为规则分流：</p>
+    <ol class="step-list">
+      <li class="step-item"><strong>根据当前设备操作系统选取现代维护分支客户端</strong><p>桌面Windows与macOS用户推荐选用持续活跃维护的 Clash Verge Rev 或 Mihomo Party；Android手机用户选用 Clash Meta for Android。下载对应系统架构安装包完成本地部署。</p></li>
+<li class="step-item"><strong>获取飞鸟vpn标准Clash格式聚合订阅链接</strong><p>进入飞鸟vpn控制台「订阅中心」，点击复制Clash专属订阅URL（若使用一键导入按钮，浏览器会通过 clash://install-config 协议自动唤起桌面客户端）。</p></li>
+<li class="step-item"><strong>在Profiles配置面板拉取并验证YAML文件</strong><p>打开客户端「配置 / Profiles」页签，粘贴URL点击下载。导入成功后卡片会直观显示订阅名称、已用流量进度条、套餐到期状态及下次自动同步时间，点击该卡片使其处于高亮激活态。</p></li>
+<li class="step-item"><strong>理解并锁定「Rule（规则）」出站模式</strong><p>进入「代理 / Proxies」界面，顶部包含全局（Global）、规则（Rule）、直连（Direct）三种模式。日常99%场景请固定选中「规则（Rule）」模式，切勿误选Direct（全不走代理）或Global（国内网站也绕地球一圈变卡）。</p></li>
+<li class="step-item"><strong>执行策略组并发URL-Test测速与手动择优</strong><p>点击策略组右上角的闪电/Wi-Fi测速图标，客户端会向各节点发起真实的HTTP 204小包延迟测试。你既可交由「自动选择」组实时挑选最低延迟专线，也可在主分组内手动锁定心仪的港日新节点。</p></li>
+<li class="step-item"><strong>打开系统代理或TUN开关并查看实时连接日志</strong><p>启用「系统代理」后随便打开一个国内外网页，切到客户端「连接 / Connections」或「日志 / Logs」面板，即可清晰看到百度/B站显示 DIRECT 直连、海外站点显示命中对应专线节点，验证分流精准生效。</p></li>
+    </ol>
+
+    <h2 id="screenshots">三、客户端核心界面截图说明与参数图解</h2>
+    <p>为帮助你在实际操作中快速核对各项关键开关是否处于正确状态，下方提供标准化的客户端主控视图与策略路由结构注解示意。请重点对照「运行分流模式」「本地监听端口」以及「DNS防污染状态」三项指标：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Clash标准YAML三段式分流架构与匹配流水线示意图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Clash标准YAML三段式分流架构与匹配流水线示意图</span>
+        <span>UI-VIEW 01</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">第一层：Proxies</th><td><code>定义底层物理专线节点参数（服务器入口、端口、Trojan/VMess/Reality加密凭据）</code></td></tr>
+<tr><th style="width:28%;">第二层：Groups</th><td><code>构建逻辑策略组：🚀 主力节点选路  |  ♻️ URL-Test自动择优  |  🎬 流媒体独立组</code></td></tr>
+<tr><th style="width:28%;">第三层：Rules</th><td><code>自上而下顺序匹配：DOMAIN-SUFFIX,openai.com,🤖AI组 -&gt; GEOIP,CN,DIRECT -&gt; MATCH,🚀主力组</code></td></tr>
+<tr><th style="width:28%;">DNS防污染模块</th><td><code>启用 Fake-IP (198.18.0.1/16) 瞬时返回虚拟映射地址，彻底杜绝本地运营商DNS抢答</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p>完成基础连接后，进一步检查策略分组面板与底层路由逻辑，确保国内日常办公流量与海外加速流量各行其道、互不干扰：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Clash图形界面 · 实时连接监控（Connections）面板示意图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Clash图形界面 · 实时连接监控（Connections）面板示意图</span>
+        <span>UI-VIEW 02</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">api.openai.com:443</th><td>命中规则：DomainSuffix(openai.com)  -&gt;  链路：🤖 AI专线组 [日本原生-01]  TCP</td></tr>
+<tr><th style="width:28%;">www.bilibili.com:443</th><td>命中规则：GeoSite(cn)               -&gt;  链路：DIRECT [本地宽带直连]      TCP</td></tr>
+<tr><th style="width:28%;">fast.com:443</th><td>命中规则：GeoSite(netflix)          -&gt;  链路：🎬 奈飞解锁组 [新加坡专线] TCP</td></tr>
+<tr><th style="width:28%;">github.com:443</th><td>命中规则：DomainSuffix(github.com)  -&gt;  链路：🚀 主力高速组 [深港IEPL-01] TCP</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="pro-tips">四、进阶使用技巧与性能优化建议</h2>
+    <p>很多用户遇到连接成功但网页打不开或流媒体提示代理，往往并非专线本身故障，而是旧版客户端残留的系统代理注册表、浏览器安全DNS抢答或本地IPv6旁路泄漏所致。按照本页排障清单逐项核对即可根除隐患。 结合该客户端的底层运行机制，我们还总结了以下四条高价值实战调优经验：</p>
+    <ul>
+      <li>利用Mixin / Merge预处理保留个人自定义直连规则：如果公司内网OA域名被误判走了代理，不要直接修改下载回来的订阅YAML（下次自动更新会被覆盖），应在客户端「全局扩展配置 / Merge」中添加 prepend-rules 永久置顶直连规则。</li>
+<li>正确看待面板延迟数字：Clash测速数值包含了远端目标网站HTTP握手时间，40ms与80ms在网页打开体感上几乎无差，真正决定4K视频拖动速度的是专线带宽余量与零丢包率。</li>
+<li>外部Web控制面板（Yacd / Metacubexd）用法：如果运行在无界面的Linux服务器或软路由上，可通过浏览器访问 127.0.0.1:9090/ui 图形化管理所有Clash策略组。</li>
+<li>排查某个网站为什么打不开：直接打开客户端「连接 / Connections」搜索该网站域名，一眼就能看清它是误走了直连还是走到了不匹配的地区节点，精准调整对应策略组即可。</li>
+    </ul>
+
+    <h2 id="client-faq">五、常见问题排查（FAQ）</h2>
+    <p>如果在安装部署或日常切换节点过程中遇到报错提示，可优先展开下方高频问答逐一对照解决，更多通用网络疑难亦可查阅 <a href="../faq.html">全站常见问题中心</a>：</p>
+    <div class="faq-list">
+      <div class="faq-item">
+          <button class="faq-question" type="button">Clash里的 Global（全局）、Rule（规则）、Direct（直连）到底有什么区别？</button>
+          <div class="faq-answer"><p>Direct代表所有流量均不经过代理；Global代表不分国内外所有流量统统塞进单一指定节点（会导致国内网站变慢且浪费套餐流量）；Rule则严格按照分流表实现国内直连、海外加速，是唯一推荐的日常常驻模式。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">导入订阅时提示 YAML syntax error 或 invalid mode 报错怎么回事？</button>
+          <div class="faq-answer"><p>说明你误将Base64通用链接导入了不支持自动转换的旧版Clash，或者订阅中包含新协议而客户端内核版本过老。请在飞鸟vpn后台复制Clash Meta专用订阅或升级至内置Mihomo内核的新版客户端。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">为什么手动在「自动选择」组里点选节点点不动？</button>
+          <div class="faq-answer"><p>带有 URL-Test 标识的自动选择策略组由内核根据定时测速结果全自动接管，不支持人工锁死；如需手动指定某个节点，请在「节点选择（Select类型）」主策略组中点击切换。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">开启Clash后本地局域网NAS（如 192.168.1.x）访问变慢怎么办？</button>
+          <div class="faq-answer"><p>检查是否开启了Global全局模式；切回Rule模式并确认系统代理绕过列表中包含 192.168.0.0/16 私有网段即可跑满内网千兆速率。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">多久更新一次Clash订阅比较合适？</button>
+          <div class="faq-answer"><p>建议开启客户端自带的每12至24小时自动静默更新订阅功能，这样当飞鸟vpn运维团队扩容新专线入口或优化流媒体解锁路由时，你的客户端能第一时间无感同步最新节点池。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">Clash支持按电脑上的具体exe软件名称进行分流吗？</button>
+          <div class="faq-answer"><p>完全支持！桌面版Clash具备 PROCESS-NAME 规则匹配能力，可在扩展规则中写明 PROCESS-NAME,chrome.exe,Proxy 或将特定国内游戏进程强制指向 DIRECT 直连。</p></div>
+        </div>
+    </div>
+
+    <h2 id="related-reading">六、相关深度教程与评测文章推荐</h2>
+    <p>掌握客户端基础安装只是第一步，若希望深入理解专线抗丢包原理、解锁全区超清流媒体或优化AI工具长连接体验，推荐继续阅读以下专题文章：</p>
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+          <div class="card-meta"><span class="tag">IEPL线路介绍</span></div>
+          <h3 class="card-title"><a href="../articles/iepl-dedicated-circuit-vs-nat-relay.html">IEPL真专线与普通NAT公网中转深度对比：从晚间丢包率与抖动标准差看清一分钱一分货</a></h3>
+          <div class="card-footer"><a href="../articles/iepl-dedicated-circuit-vs-nat-relay.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">AI工具网络优化</span></div>
+          <h3 class="card-title"><a href="../articles/ai-image-video-generation-network-tips.html">Midjourney、Sora与云端AI创作工具网络优化：提升高清大图加载与长任务轮询稳定性</a></h3>
+          <div class="card-footer"><a href="../articles/ai-image-video-generation-network-tips.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Vmess协议介绍</span></div>
+          <h3 class="card-title"><a href="../articles/vmess-alterid-zero-modern-security.html">Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护</a></h3>
+          <div class="card-footer"><a href="../articles/vmess-alterid-zero-modern-security.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Clash Meta教程</span></div>
+          <h3 class="card-title"><a href="../articles/router-openwrt-openclash-passwall-tips.html">家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计</a></h3>
+          <div class="card-footer"><a href="../articles/router-openwrt-openclash-passwall-tips.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="../articles/avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a></h3>
+          <div class="card-footer"><a href="../articles/avoid-airport-security-privacy-risks.html">阅读深度长文 →</a></div>
+        </div>
+    </div>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本页章节目录</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">全平台客户端矩阵</div>
+      <ul class="toc-list">
+        <li><a href="./windows.html">Windows代理客户端套件指南</a></li>
+<li><a href="./android.html">Android移动端客户端指南</a></li>
+<li><a href="./macos.html">macOS桌面客户端指南</a></li>
+<li><a href="./ios.html">iOS / iPadOS客户端方案指南</a></li>
+<li><a href="./clash-meta.html">Clash Meta (Mihomo) 新一代开源代理内核指南</a></li>
+<li><a href="./shadowrocket.html">Shadowrocket指南</a></li>
+<li><a href="./v2rayn.html">V2rayN指南</a></li>
+<li><a href="./sing-box.html">Sing-box 全平台通用下一代代理内核与官方客户端指南</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">网络诊断与专线支持</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">不确定当前网络是否屏蔽了跨境端口或存在DNS抢答？先跑一次六维浏览器连通性自检。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">启动在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">获取飞鸟vpn高速订阅</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

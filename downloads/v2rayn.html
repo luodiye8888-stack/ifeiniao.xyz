@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V2rayN安装配置与排错手册：解决.NET运行库缺失、系统时间校准与端口占用报错 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="V2rayN安装配置与排错手册：解决.NET运行库缺失、系统时间校准与端口占用报错。涵盖V2rayN（Windows / Linux / macOS 双核心专业客户端）环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。">
+  <meta name="keywords" content="V2rayN教程,V2rayN下载,V2rayN配置指南,Xray内核切换,Windows版V2ray教程,飞鸟vpn V2rayN">
+  <link rel="canonical" href="https://ifeiniao.xyz/downloads/v2rayn.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "V2rayN（Windows / Linux / macOS 双核心专业客户端）", "operatingSystem": "Windows 10/11 & Linux & macOS (.NET桌面跨平台版)", "applicationCategory": "NetworkingApplication", "description": "V2rayN安装配置与排错手册：解决.NET运行库缺失、系统时间校准与端口占用报错。涵盖V2rayN（Windows / Linux / macOS 双核心专业客户端）环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "双击打开 v2rayN.exe 没有任何反应或提示缺少 .NET Desktop Runtime 怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "这是因为你下载了不含运行库的精简包且电脑未装对应版本的微软 .NET 8.0 桌面运行时。最省心的办法是直接改下带有 SelfContained 字样的完整独立包，解压即用零依赖。"}}, {"@type": "Question", "name": "V2rayN测试真连接延迟返回 -1 ms 代表什么原因？", "acceptedAnswer": {"@type": "Answer", "text": "返回 -1 代表握手超时或连接失败。请依次检查：①电脑系统时间是否慢了几分钟；②是否刚改了网络尚未更新订阅；③关闭杀毒软件流量监控后重新更新飞鸟vpn订阅再测。"}}, {"@type": "Question", "name": "底部系统代理里的「清除系统代理」「自动配置系统代理」「不改变系统代理」怎么选？", "acceptedAnswer": {"@type": "Answer", "text": "正常上网加速选「自动配置系统代理」；准备暂停翻墙完全直连时选「清除系统代理」；只有当你单纯开启了旁边的「启用Tun」虚拟网卡或用SwitchyOmega插件接管浏览器时，才选「不改变系统代理」。"}}, {"@type": "Question", "name": "开启V2rayN的「启用Tun」按钮为什么会自动重启一下客户端并弹窗？", "acceptedAnswer": {"@type": "Answer", "text": "因为创建Windows底层虚拟网卡（wintun）必须具备系统Administrator管理员权限，客户端会自动请求提权并以管理员模式拉起Sing-box内核完成透明路由挂载。"}}, {"@type": "Question", "name": "V2rayN更新订阅时勾选「通过代理更新」还是「不通过代理更新」？", "acceptedAnswer": {"@type": "Answer", "text": "飞鸟vpn的订阅分发域名做了国内高可用优化，日常直接点击「更新全部订阅（不通过代理）」成功率最高；仅在极少数校园网或特殊地区DNS劫持订阅域名时，先连上一个可用节点再点「通过代理更新」。"}}, {"@type": "Question", "name": "Linux桌面（如Ubuntu / Arch）可以使用V2rayN吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全可以！新版V2rayN已原生发布 Linux x64 与 ARM64 图形界面安装包（.deb / AppImage），操作界面与Windows版100%一致，大幅降低了Linux桌面科学上网的配置门槛。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html" class="active">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li><a href="./index.html">客户端下载中心</a></li>
+      <li>V2rayN</li>
+    </ul>
+    <h1 class="page-title">V2rayN安装配置与排错手册：解决.NET运行库缺失、系统时间校准与端口占用报错</h1>
+    <div class="page-meta">
+      <span class="tag">专线测评与系统排障工坊视角</span>
+      <span>适用环境：Windows 10/11 &amp; Linux &amp; macOS (.NET桌面跨平台版)</span>
+      <span>文档标准：分步实操 + 界面图解 + 排障核查</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="callout callout-info">
+      <strong>导读与环境适配说明</strong>
+      围绕安装部署零报错、系统权限合规配置、防IP/DNS泄漏加固及疑难断流自检，本工坊手册提供图文拆解与闭环排障方案。 在开始安装前，建议先准备好有效的远程策略订阅凭据，或前往 <a href="../network-test.html">在线网络检测工具</a> 了解当前宽带与DNS基础连通状态。
+    </div>
+
+    <h2 id="overview">一、平台架构概览与软件选型说明</h2>
+    <p>V2rayN是桌面平台（尤其是Windows与Linux桌面端）功能极度扎实、透明度极高的老牌开源图形客户端。步入现代跨平台重构阶段后，新版V2rayN不仅换上了清爽流畅的Avalonia跨平台界面，更原生融合了 Xray-core 与 Sing-box 两大顶尖代理核心——既能极致发挥VLESS-XTLS-Reality等前沿协议的吞吐潜力，又能一键调用Sing-box成熟的TUN虚拟网卡透明接管全盘流量。</p>
+    <p>与Clash采用的一体化YAML策略组逻辑不同，V2rayN赋予了极客与进阶用户对单个节点的完全掌控权：它将「服务器订阅列表」与本地「路由设置集（Routing）」彻底解耦。无论机场下发何种原始节点格式，V2rayN都能按照你本地设定的「绕过大陆（Whitelist）」路由规则统一调度，并且支持一键发起多线程真连接测速（Real Delay）与直观的下行峰值带宽测速。</p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>评估维度</th><th>技术规格与运行参数说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>核心软件方案</strong></td><td>V2rayN（Windows / Linux / macOS 双核心专业客户端）</td></tr>
+          <tr><td><strong>兼容系统版本</strong></td><td>Windows 10/11 &amp; Linux &amp; macOS (.NET桌面跨平台版)</td></tr>
+          <tr><td><strong>支持代理协议</strong></td><td>Trojan / VLESS-XTLS-Reality / VMess-AEAD / Shadowsocks / Hysteria2 / TUIC</td></tr>
+          <tr><td><strong>分流引擎特性</strong></td><td>支持远程订阅自动同步、Rule规则分流、GeoIP/GeoSite本地直连与Fake-IP防污染解析</td></tr>
+          <tr><td><strong>推荐订阅配套</strong></td><td>原生兼容飞鸟vpn全专线智能分组订阅（自动下发港日新美IEPL/IPLC高可用策略）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin:1.6rem 0;border-color:var(--accent);">
+      <div class="card-meta"><span class="badge">官方入口与订阅获取</span><span>安全直达 · 多终端通用</span></div>
+      <h3 class="card-title">获取客户端安装包与飞鸟vpn专属高速订阅</h3>
+      <p class="card-body">客户端程序本身仅作为开源本地分流调度器运行，需导入高速专线节点订阅方可建立跨境加速通道。注册登录飞鸟vpn官方控制台后，不仅可在面板「使用文档 / 客户端下载」栏目获取经过哈希校验的各平台纯净安装包镜像，还能一键同步预置好流媒体与AI分流策略的专属订阅链接。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary">前往飞鸟vpn控制台获取客户端与订阅</a>
+        <a href="./index.html" class="btn btn-secondary">切换其他系统平台客户端</a>
+        <a href="../wiki/index.html" class="btn btn-outline">查阅协议与专线百科</a>
+      </div>
+    </div>
+
+    <h2 id="install-steps">二、分步安装与订阅导入完整教程</h2>
+    <p>请严格按照以下六个标准化步骤依次操作。绝大多数初次连接异常均源于跳过了权限授予、选错了系统芯片架构或忘记将出站模式设定为规则分流：</p>
+    <ol class="step-list">
+      <li class="step-item"><strong>下载包含独立运行时（SelfContained）的完整压缩包</strong><p>获取V2rayN发行包时，强烈推荐选择文件名带有 SelfContained 或 With-Core 的打包版本（内置所需.NET桌面运行时及Xray/Sing-box双核心二进制文件），解压至无中文非系统盘路径后直接右键以管理员身份启动。</p></li>
+<li class="step-item"><strong>添加飞鸟vpn订阅分组并关闭前置代理干扰</strong><p>点击顶部菜单栏「订阅分组 -&gt; 订阅分组设置 -&gt; 添加」，填入别名「飞鸟vpn专线」并将通用或V2ray订阅链接粘贴至可选地址栏，点击确定保存。随后点击「订阅分组 -&gt; 更新全部订阅（不通过代理）」，节点列表即刻整齐载入。</p></li>
+<li class="step-item"><strong>批量执行「测试服务器真连接延迟」筛选最优节点</strong><p>使用快捷键 Ctrl+A 全选当前分组节点，右键选择「测试服务器真连接延迟（Ctrl+R）」而非普通Ping测试。列表右侧出现绿色毫秒数后，单击「测试结果」表头按延迟升序排列，右键心仪专线节点选择「设为活动服务器（Enter回车键）」。</p></li>
+<li class="step-item"><strong>在底部状态栏正确设定系统代理与绕过大陆路由</strong><p>观察主窗口最底部的快捷控制栏：第一个下拉框「系统代理」选择【自动配置系统代理】（图标变红代表生效）；第二个下拉框「路由」务必选择【绕过大陆（Whitelist）】，确保所有国内IP与域名直连不耗费专线流量。</p></li>
+<li class="step-item"><strong>核对不同协议对应的前置核心分配策略</strong><p>进入「设置 -&gt; Core类型设置」，通常保持默认智能分配即可（VLESS/VMess/Trojan默认调用Xray-core提供极速转发，开启底栏「启用Tun」开关时则自动由Sing-box核心接管虚拟网卡层）。</p></li>
+<li class="step-item"><strong>校准Windows系统互联网时间消除加密握手误差</strong><p>右键点击任务栏右下角时间选择「调整日期和时间 -&gt; 立即同步」，确保本地时钟与标准UTC误差在30秒以内，保障VMess AEAD与TLS证书链校验百发百中。</p></li>
+    </ol>
+
+    <h2 id="screenshots">三、客户端核心界面截图说明与参数图解</h2>
+    <p>为帮助你在实际操作中快速核对各项关键开关是否处于正确状态，下方提供标准化的客户端主控视图与策略路由结构注解示意。请重点对照「运行分流模式」「本地监听端口」以及「DNS防污染状态」三项指标：</p>
+
+    <div class="ui-mockup" role="region" aria-label="V2rayN现代版主窗口 · 订阅分组与底栏状态控制示意图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>V2rayN现代版主窗口 · 订阅分组与底栏状态控制示意图</span>
+        <span>UI-VIEW 01</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">顶部菜单导航</th><td><code>[服务器]   [订阅分组]   [设置]   [路由设置]   [检查更新]   |   分组标签：[飞鸟vpn专线]</code></td></tr>
+<tr><th style="width:28%;">节点列表视图</th><td><code>★ [Trojan] 飞鸟-深港IEPL专线-01   |   加密：TLS   |   真连接延迟：25 ms   [当前活动]</code></td></tr>
+<tr><th style="width:28%;">备选节点视图</th><td><code>  [VLESS]  飞鸟-日本东京原生-AI   |   Reality     |   真连接延迟：44 ms   [回车切换]</code></td></tr>
+<tr><th style="width:28%;">底部核心控制</th><td><code>系统代理：[● 自动配置系统代理]   |   路由模式：[绕过大陆 Whitelist]   |   启用Tun：[按需开启]</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p>完成基础连接后，进一步检查策略分组面板与底层路由逻辑，确保国内日常办公流量与海外加速流量各行其道、互不干扰：</p>
+
+    <div class="ui-mockup" role="region" aria-label="V2rayN三级域名路由匹配优先级与自定义直连规则示意图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>V2rayN三级域名路由匹配优先级与自定义直连规则示意图</span>
+        <span>UI-VIEW 02</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">域名解析策略</th><td>domainStrategy: IPIfNonMatch (优先按纯域名极速匹配，未命中时再解析IP核对大陆段)</td></tr>
+<tr><th style="width:28%;">第一优先级：直连</th><td>geosite:cn, geosite:private, 自定义公司内网域名  --&gt;  outboundTag: direct</td></tr>
+<tr><th style="width:28%;">第二优先级：阻断</th><td>geosite:category-ads-all 常见追踪脚本域名      --&gt;  outboundTag: block</td></tr>
+<tr><th style="width:28%;">兜底默认出口</th><td>海外学术、流媒体、AI接口与开发仓库全部未命中项  --&gt;  outboundTag: proxy (活动服务器)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="pro-tips">四、进阶使用技巧与性能优化建议</h2>
+    <p>很多用户遇到连接成功但网页打不开或流媒体提示代理，往往并非专线本身故障，而是旧版客户端残留的系统代理注册表、浏览器安全DNS抢答或本地IPv6旁路泄漏所致。按照本页排障清单逐项核对即可根除隐患。 结合该客户端的底层运行机制，我们还总结了以下四条高价值实战调优经验：</p>
+    <ul>
+      <li>读懂「Ping延迟」与「真连接延迟」的本质区别：右键菜单中的Tcping/Ping仅测试到国内中转入口机房的物理延迟（可能只有8ms），而「真连接延迟（Ctrl+R）」则是完整穿过加密专线访问海外测试站点的真实耗时，选节点一律以真连接延迟为准！</li>
+<li>自定义单节点多端口分流（高级玩法）：V2rayN支持在路由设置中将特定域名（如 openai.com）单独绑定至列表中的某台美国/日本节点别名，实现无需切换主节点即可同时兼顾香港极速冲浪与美日原生AI对话。</li>
+<li>避免随便全选运行「测试服务器速度（Ctrl+T）」：多线程峰值测速会在短短数秒内拉满百兆甚至千兆带宽下载测速包，频繁全选测速会白白消耗数GB套餐流量，仅对一两个主力备选节点单点测速即可。</li>
+<li>彻底清理托盘端口冲突：若底部日志提示 bind: Only one usage of each socket address (10808端口被占用)，说明后台已有一个V2rayN或Clash实例正在运行，结束多余进程或在参数设置中修改本地监听端口即可。</li>
+    </ul>
+
+    <h2 id="client-faq">五、常见问题排查（FAQ）</h2>
+    <p>如果在安装部署或日常切换节点过程中遇到报错提示，可优先展开下方高频问答逐一对照解决，更多通用网络疑难亦可查阅 <a href="../faq.html">全站常见问题中心</a>：</p>
+    <div class="faq-list">
+      <div class="faq-item">
+          <button class="faq-question" type="button">双击打开 v2rayN.exe 没有任何反应或提示缺少 .NET Desktop Runtime 怎么办？</button>
+          <div class="faq-answer"><p>这是因为你下载了不含运行库的精简包且电脑未装对应版本的微软 .NET 8.0 桌面运行时。最省心的办法是直接改下带有 SelfContained 字样的完整独立包，解压即用零依赖。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">V2rayN测试真连接延迟返回 -1 ms 代表什么原因？</button>
+          <div class="faq-answer"><p>返回 -1 代表握手超时或连接失败。请依次检查：①电脑系统时间是否慢了几分钟；②是否刚改了网络尚未更新订阅；③关闭杀毒软件流量监控后重新更新飞鸟vpn订阅再测。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">底部系统代理里的「清除系统代理」「自动配置系统代理」「不改变系统代理」怎么选？</button>
+          <div class="faq-answer"><p>正常上网加速选「自动配置系统代理」；准备暂停翻墙完全直连时选「清除系统代理」；只有当你单纯开启了旁边的「启用Tun」虚拟网卡或用SwitchyOmega插件接管浏览器时，才选「不改变系统代理」。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">开启V2rayN的「启用Tun」按钮为什么会自动重启一下客户端并弹窗？</button>
+          <div class="faq-answer"><p>因为创建Windows底层虚拟网卡（wintun）必须具备系统Administrator管理员权限，客户端会自动请求提权并以管理员模式拉起Sing-box内核完成透明路由挂载。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">V2rayN更新订阅时勾选「通过代理更新」还是「不通过代理更新」？</button>
+          <div class="faq-answer"><p>飞鸟vpn的订阅分发域名做了国内高可用优化，日常直接点击「更新全部订阅（不通过代理）」成功率最高；仅在极少数校园网或特殊地区DNS劫持订阅域名时，先连上一个可用节点再点「通过代理更新」。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">Linux桌面（如Ubuntu / Arch）可以使用V2rayN吗？</button>
+          <div class="faq-answer"><p>完全可以！新版V2rayN已原生发布 Linux x64 与 ARM64 图形界面安装包（.deb / AppImage），操作界面与Windows版100%一致，大幅降低了Linux桌面科学上网的配置门槛。</p></div>
+        </div>
+    </div>
+
+    <h2 id="related-reading">六、相关深度教程与评测文章推荐</h2>
+    <p>掌握客户端基础安装只是第一步，若希望深入理解专线抗丢包原理、解锁全区超清流媒体或优化AI工具长连接体验，推荐继续阅读以下专题文章：</p>
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+          <div class="card-meta"><span class="tag">Trojan协议介绍</span></div>
+          <h3 class="card-title"><a href="../articles/trojan-tls-sni-certificate-troubleshooting.html">Trojan协议连接排错详解：深入解析SNI域名匹配、证书链校验与ALPN协商机制</a></h3>
+          <div class="card-footer"><a href="../articles/trojan-tls-sni-certificate-troubleshooting.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">网络连接异常排查</span></div>
+          <h3 class="card-title"><a href="../articles/windows-uwp-loopback-tun-troubleshooting.html">Windows平台疑难杂症克星：解决微软商店无法联网、UWP回环限制与虚拟网卡驱动冲突</a></h3>
+          <div class="card-footer"><a href="../articles/windows-uwp-loopback-tun-troubleshooting.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="../articles/objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a></h3>
+          <div class="card-footer"><a href="../articles/objective-airport-testing-metrics.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Clash Meta教程</span></div>
+          <h3 class="card-title"><a href="../articles/clash-meta-tun-dns-hijack-setup.html">Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路</a></h3>
+          <div class="card-footer"><a href="../articles/clash-meta-tun-dns-hijack-setup.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">IPLC线路介绍</span></div>
+          <h3 class="card-title"><a href="../articles/iplc-shenzhen-hongkong-shanghai-tokyo.html">深港IPLC与沪日IPLC线路介绍：南北方宽带用户就近接入物理专线入口的延迟优化逻辑</a></h3>
+          <div class="card-footer"><a href="../articles/iplc-shenzhen-hongkong-shanghai-tokyo.html">阅读深度长文 →</a></div>
+        </div>
+    </div>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本页章节目录</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">全平台客户端矩阵</div>
+      <ul class="toc-list">
+        <li><a href="./windows.html">Windows代理客户端套件指南</a></li>
+<li><a href="./android.html">Android移动端客户端指南</a></li>
+<li><a href="./macos.html">macOS桌面客户端指南</a></li>
+<li><a href="./ios.html">iOS / iPadOS客户端方案指南</a></li>
+<li><a href="./clash.html">Clash跨平台规则分流客户端体系指南</a></li>
+<li><a href="./clash-meta.html">Clash Meta (Mihomo) 新一代开源代理内核指南</a></li>
+<li><a href="./shadowrocket.html">Shadowrocket指南</a></li>
+<li><a href="./sing-box.html">Sing-box 全平台通用下一代代理内核与官方客户端指南</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">网络诊断与专线支持</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">不确定当前网络是否屏蔽了跨境端口或存在DNS抢答？先跑一次六维浏览器连通性自检。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">启动在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">获取飞鸟vpn高速订阅</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadowrocket自动化进阶：搭配iOS快捷指令实现连入指定Wi-Fi自动开关代理与切换节点 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="顺着iOS系统自动化演进脉络，实战配置Shadowrocket URL Scheme与苹果自带快捷指令（Shortcuts），实现连入指定Wi-Fi、打开特定App自动开关代理与秒切节点。">
+  <meta name="keywords" content="小火箭快捷指令,iOS自动化开关代理,WiFi按需连接,节点快速切换,高效移动端配置">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/shadowrocket-url-scheme-shortcuts.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Shadowrocket自动化进阶：搭配iOS快捷指令实现连入指定Wi-Fi自动开关代理与切换节点", "description": "顺着iOS系统自动化演进脉络，实战配置Shadowrocket URL Scheme与苹果自带快捷指令（Shortcuts），实现连入指定Wi-Fi、打开特定App自动开关代理与秒切节点。", "keywords": "小火箭快捷指令,iOS自动化开关代理,WiFi按需连接,节点快速切换,高效移动端配置", "articleSection": "Shadowrocket使用教程", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/shadowrocket-url-scheme-shortcuts.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "Shadowrocket自动化进阶：搭配iOS快捷指令实现连入指定Wi-Fi自动开关代理与切换节点", "item": "https://ifeiniao.xyz/articles/shadowrocket-url-scheme-shortcuts.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "设置「打开ChatGPT时执行开启连接」，如果本来就已经连着VPN会断一下重连吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全不会断！当隧道本来就处于已连接状态时，执行 `开启连接 (Connect)` 动作是幂等无操作的（No-op），零闪断直接秒进App。"}}, {"@type": "Question", "name": "可以用快捷指令设置每天凌晨四点手机插着充电器时自动更新一次机场订阅吗？", "acceptedAnswer": {"@type": "Answer", "text": "太聪明了！在「自动化 -> 特定时间（如04:00 每天立即运行）」中添加动作 `Shadowrocket -> 更新订阅`，每天睡醒睁眼永远是最新的飞鸟vpn满血节点池！"}}, {"@type": "Question", "name": "iPhone 15 Pro / 16 系列侧边的「操作按钮（Action Button）」能绑定一键开关代理吗？", "acceptedAnswer": {"@type": "Answer", "text": "绝配！在系统设置「操作按钮 -> 快捷指令」中选择 `Shadowrocket -> 切换连接状态`，盲按机身侧键一秒钟伴随灵动岛优雅动画即可完成开关切换！"}}, {"@type": "Question", "name": "免费的 Sing-box iOS版也支持苹果快捷指令自动化吗？", "acceptedAnswer": {"@type": "Answer", "text": "支持！iOS系统快捷指令中自带通用的系统级 **「设置 VPN（Set VPN）」** 原生动作，无论你装的是Shadowrocket还是免费的Sing-box，都能完美绑定CarPlay与App开启触发器！"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=Shadowrocket使用教程">返回分类：Shadowrocket使用教程</a></li>
+    </ul>
+    <h1 class="page-title">Shadowrocket自动化进阶：搭配iOS快捷指令实现连入指定Wi-Fi自动开关代理与切换节点</h1>
+    <div class="page-meta">
+      <span class="tag">Shadowrocket使用教程</span>
+      <span>专题编号：#08</span>
+      <span>关联词：小火箭快捷指令 · iOS自动化开关代理 · WiFi按需连接 · 节点快速切换 · 高效移动端配置</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>顺着iOS系统网络扩展与自动化能力的演进脉络来看：三年前我们用iPhone上网还得每次划回桌面点开客户端图标、拨开关、用完再切回去关掉；而如今依托Shadowrocket深度集成的 **iOS系统快捷指令（Shortcuts Action）与 URL Scheme 唤醒协议**，你的iPhone完全可以进化到「走进公司连上办公Wi-Fi的0.5秒自动切直连模式、走出大楼切5G自动开启飞鸟专线、点开某款锁区App自动唤醒专属节点」的全自动驾驶境界！</p>
+    </div>
+
+    <section class="module-section" data-module="FAQ">
+  <h2 id="mod-1">疑难问题速查：Shadowrocket搭配iOS快捷指令与按需连接自动化进阶日常使用中的典型困惑解答</h2>
+  <p>围绕「Shadowrocket搭配iOS快捷指令与按需连接自动化进阶」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">设置「打开ChatGPT时执行开启连接」，如果本来就已经连着VPN会断一下重连吗？</button><div class="faq-answer"><p>完全不会断！当隧道本来就处于已连接状态时，执行 `开启连接 (Connect)` 动作是幂等无操作的（No-op），零闪断直接秒进App。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">可以用快捷指令设置每天凌晨四点手机插着充电器时自动更新一次机场订阅吗？</button><div class="faq-answer"><p>太聪明了！在「自动化 -&gt; 特定时间（如04:00 每天立即运行）」中添加动作 `Shadowrocket -&gt; 更新订阅`，每天睡醒睁眼永远是最新的飞鸟vpn满血节点池！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">iPhone 15 Pro / 16 系列侧边的「操作按钮（Action Button）」能绑定一键开关代理吗？</button><div class="faq-answer"><p>绝配！在系统设置「操作按钮 -&gt; 快捷指令」中选择 `Shadowrocket -&gt; 切换连接状态`，盲按机身侧键一秒钟伴随灵动岛优雅动画即可完成开关切换！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">免费的 Sing-box iOS版也支持苹果快捷指令自动化吗？</button><div class="faq-answer"><p>支持！iOS系统快捷指令中自带通用的系统级 **「设置 VPN（Set VPN）」** 原生动作，无论你装的是Shadowrocket还是免费的Sing-box，都能完美绑定CarPlay与App开启触发器！</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="GUIDE">
+  <h2 id="mod-2">落地配置教程：四步打通Shadowrocket搭配iOS快捷指令与按需连接自动化进阶完整最佳实践</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>配置无线CarPlay自动避让自动化（有车一族必配神技）</strong><p>打开iPhone自带「快捷指令 -> 底部中间【自动化】 -> 右上角 + 号 -> 选择【CarPlay车载】」：勾选「连接时」与「立即运行」，下一步搜索添加动作 **Shadowrocket -> 断开连接**；再同理建一条「CarPlay断开时 -> Shadowrocket 开启连接」，从此上下车无线CarPlay导航与下车5G冲浪100%无缝切换！</p></li>
+<li class="step-item"><strong>用内置「场景」功能无感兼容公司特殊内网Wi-Fi</strong><p>打开Shadowrocket首页「全局路由 -> 场景 -> 添加场景」：匹配类型选 `SSID`，填入公司内网Wi-Fi准确名字，将其路由设为「直连」或专用轻量配置；默认场景保持「配置分流」走飞鸟vpn主力专线。</p></li>
+<li class="step-item"><strong>建立「打开特定海外App自动确保VPN已开启」防忘锁</strong><p>在系统「快捷指令 -> 自动化 -> App」中勾选YouTube、Instagram、ChatGPT等全部海外应用，触发条件选「已打开 + 立即运行」，执行动作选 **Shadowrocket -> 开启连接**——哪怕之前不小心关了开关，点开App瞬间隧道已自动就位！</p></li>
+<li class="step-item"><strong>添加桌面锁屏小组件与控制中心快捷开关</strong><p>在iOS 18及新版系统控制中心编辑界面直接添加Shadowrocket官方控制磁贴，下拉屏幕右上角一指即可秒开秒关或触发订阅刷新。</p></li></ol><p>下方汇总极客常用的 Shadowrocket 标准 `URL Scheme` 协议调用语法与自动化触发矩阵参考：</p><pre><code># Shadowrocket 官方常用 URL Scheme 唤醒接口（可用于快捷指令“打开URL”或第三方启动器）：
+shadowrocket://connect          # 静默开启 VPN 隧道连接
+shadowrocket://disconnect       # 静默关闭 VPN 隧道连接
+shadowrocket://toggle           # 反转当前开关状态（开变关 / 关变开）
+shadowrocket://route/proxy      # 将全局路由切换为：全局代理模式
+shadowrocket://route/config     # 将全局路由切换为：配置分流模式 [日常推荐]
+shadowrocket://route/direct     # 将全局路由切换为：纯直连模式
+shadowrocket://update           # 触发拉取更新远程配置与节点订阅</code></pre><p>提示：在新版iOS「快捷指令」中优先直接搜索调用原生「Shadowrocket App动作卡片」而非旧式URL跳转，原生动作支持锁屏黑屏状态下100%后台静默执行不跳界面！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-3">底层原理解析：Shadowrocket搭配iOS快捷指令与按需连接自动化进阶是如何协同内核与专线运转的</h2>
+  <p>当你升级至最新版Shadowrocket后，打开iPhone系统自带的「快捷指令」App搜索「Shadowrocket」，你会惊喜地看到官方原生暴露了多达十余项免解锁后台静默动作：`开启连接 (Connect)`、`断开连接 (Disconnect)`、`切换连接状态 (Toggle)`、`更改全局路由模式`、`连通性测试` 乃至 `一键更新全部订阅`！</p><p>将「立即运行（不询问）」开关打开后，整个状态切换在后台微秒级静默执行，甚至连弹窗打扰都没有。</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-4">选型决策表格：不同场景下Shadowrocket搭配iOS快捷指令与按需连接自动化进阶关键指标全面比对</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>自动化实现方式</th><th>是否需给App定位权限</th><th>后台黑屏静默执行度</th><th>最适合解决的场景</th></tr></thead><tbody><tr><td>iOS快捷指令原生动作</td><td>无需授权（系统自带触发）</td><td>★★★★★ 锁屏零弹窗静默完成</td><td>无线CarPlay避让、打开海外App自启</td></tr>
+<tr><td>小火箭内置「场景 Scene」</td><td>读取SSID需授予位置权限</td><td>★★★★★ 网络层毫秒级无感切</td><td>不同Wi-Fi自动切换不同国家节点组</td></tr>
+<tr><td>控制中心 / 锁屏小组件</td><td>无需授权</td><td>一键手动触达（0.5秒）</td><td>临时手动快速开关或切换路由模式</td></tr>
+<tr><td>URL Scheme 链接唤起</td><td>无需授权</td><td>会短暂拉起跳转前台界面</td><td>配合特定启动器或网页一键导入订阅</td></tr></tbody></table></div><p>优先推荐「iOS自带快捷指令自动化」加「控制中心磁贴」组合，零额外隐私权限索取且丝滑原生。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-5">深层动因剖析：Shadowrocket搭配iOS快捷指令与按需连接自动化进阶背后的链路瓶颈与痛点根源</h2>
+  <p>尽管Rule规则分流已经能应付一天95%的常规使用，但在现实生活中总有几个需要动态切换的场景：比如连接车载无线CarPlay（部分车型无线投屏与全局VPN偶有冲突）、连入严禁外部隧道的涉密单位Wi-Fi，或者打开某款必须特定国家出口的海外银行App。</p><p>如果全靠人脑记着每次上车前关VPN、下车后再手动打开，十次里总有八次会忘，而交给iOS系统底层事件触发器执行则永不遗漏。</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./webrtc-ipv6-leak-prevention-guide.html">跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-6">避坑核查清单：导致Shadowrocket搭配iOS快捷指令与按需连接自动化进阶失效的典型错误操作剖析</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>建自动化时忘了把「运行前询问」改成「立即运行（Run Immediately）」</strong>：如果不勾选「立即运行」，每次上车或点开App手机只会在顶部弹条通知等你手动去点确认，完全失去了无感自动化的意义！</li>
+<li><strong>既开了Shadowrocket里面的「按需连接（始终连接）」又在快捷指令执行「断开连接」打架</strong>：注意逻辑互斥！如果在小火箭设置里开了「按需连接 -> 始终开启」，快捷指令刚执行完断开，2秒后按需连接守护又会把它强行拉起来！使用CarPlay自动断开方案时请先关闭小火箭内部的强制按需重连。</li>
+<li><strong>配SSID场景时在未授予定位权限状态下读取不到Wi-Fi名字</strong>：苹果iOS隐私策略规定任何App读取当前连接的Wi-Fi名称（SSID）必须拥有系统定位权限；若使用内置SSID场景功能，需按提示授予位置权限（或直接改用系统自带「快捷指令 -> Wi-Fi触发器」则无需给第三方App定位权限！）。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">全局要点凝练：构建高可靠Shadowrocket搭配iOS快捷指令与按需连接自动化进阶体系的黄金法则</h2>
+  <p>纵观全文对Shadowrocket搭配iOS快捷指令与按需连接自动化进阶的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>利用iOS快捷指令「立即运行」模式绑定CarPlay上下车与海外App启动事件，彻底解放双手；</li>
+<li>注意排解「快捷指令自动断开」与软件内「按需连接强制重连」之间的逻辑互斥；</li>
+<li>善用凌晨定时静默更新订阅与侧边操作按钮绑定，打造真正懂你的智能iPhone网络体验。</li></ul><p>将上述原则与 <a href="./windows-uwp-loopback-tun-troubleshooting.html">Windows平台疑难杂症克星：解决微软商店无法联网、UWP回环限制与虚拟网卡驱动冲突</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">延伸实践指南：完成Shadowrocket搭配iOS快捷指令与按需连接自动化进阶后的本地自检与进阶路径</h2>
+  <p>把这篇移动端自动化玩法与本站iOS安装教程、省电分流配置串联起来运用，你的iPhone将不再是一台需要你伺候开关的工具，而是一位能感知你身处车内、公司还是家中并自动切好最优专线的贴心数字管家。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a>、<a href="../downloads/macos.html">MacOS客户端配置手册</a> 与 <a href="../downloads/clash.html">Clash规则分流核心教程</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=Shadowrocket使用教程" class="btn btn-outline btn-sm">返回「Shadowrocket使用教程」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./clash-meta-tun-dns-hijack-setup.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路</strong>
+      </a>
+      <a href="./v2ray-custom-routing-domain-strategy.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>V2ray路由策略深度调优：AsIs、IPIfNonMatch与IPOnDemand三种域名解析策略实测对比</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./webrtc-ipv6-leak-prevention-guide.html">跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</a></h3>
+          <div class="card-footer"><a href="./webrtc-ipv6-leak-prevention-guide.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Clash配置教程</span></div>
+          <h3 class="card-title"><a href="./macos-network-extension-clash-guide.html">macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置</a></h3>
+          <div class="card-footer"><a href="./macos-network-extension-clash-guide.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">网络连接异常排查</span></div>
+          <h3 class="card-title"><a href="./windows-uwp-loopback-tun-troubleshooting.html">Windows平台疑难杂症克星：解决微软商店无法联网、UWP回环限制与虚拟网卡驱动冲突</a></h3>
+          <div class="card-footer"><a href="./windows-uwp-loopback-tun-troubleshooting.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Clash Meta教程</span></div>
+          <h3 class="card-title"><a href="./router-openwrt-openclash-passwall-tips.html">家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计</a></h3>
+          <div class="card-footer"><a href="./router-openwrt-openclash-passwall-tips.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">节点选择指南</span></div>
+          <h3 class="card-title"><a href="./telegram-mtproto-media-speedup-guide.html">即时通讯与频道大体积媒体加速技巧：配置客户端SOCKS5本地桥接与数据中心精准分流</a></h3>
+          <div class="card-footer"><a href="./telegram-mtproto-media-speedup-guide.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

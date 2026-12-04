@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="用macOS睡眠唤醒重连毫秒数与System Extension进程数据切入，详解清理失效VPN过滤器残留、修复合盖休眠断网以及Apple芯片原生终端加速方案。">
+  <meta name="keywords" content="Mac睡眠唤醒断网修复,清理失效网络扩展,终端export代理配置,Apple芯片原生客户端,macOS流畅加速">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/macos-network-extension-clash-guide.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置", "description": "用macOS睡眠唤醒重连毫秒数与System Extension进程数据切入，详解清理失效VPN过滤器残留、修复合盖休眠断网以及Apple芯片原生终端加速方案。", "keywords": "Mac睡眠唤醒断网修复,清理失效网络扩展,终端export代理配置,Apple芯片原生客户端,macOS流畅加速", "articleSection": "Clash配置教程", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/macos-network-extension-clash-guide.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置", "item": "https://ifeiniao.xyz/articles/macos-network-extension-clash-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在「活动监视器」里看到 `verge-mihomo` 接收发送了几个G的字节，是它偷跑了我这么多流量吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全不是偷跑！因为本机所有浏览器的视频与网页数据都要从本地回环接口流经内核进程转发（哪怕是国内B站直连数据在TUN模式下也会路过内核过一眼直连放行），所以活动监视器统计的是你全电脑的总过路吞吐量！"}}, {"@type": "Question", "name": "macOS升级大版本（如升至Sequoia）后打开开源客户端提示「未打开 / 无法验证」怎么最快放行？", "acceptedAnswer": {"@type": "Answer", "text": "苹果在新版macOS收紧了右键打开菜单：直接在终端运行 `sudo xattr -rd com.apple.quarantine /Applications/软件名.app` 回车输开机密码，1秒钟永久解除隔离属性正常秒开！"}}, {"@type": "Question", "name": "Mac插着雷雳扩展坞有线千兆网口又连着Wi-Fi，代理会走哪张网卡？", "acceptedAnswer": {"@type": "Answer", "text": "macOS严格按照「网络设置 -> 服务顺序（Service Order）」排在最上面的活跃网卡出站；把有线以太网拖到Wi-Fi上方即可优先走低延迟有线千兆口连接飞鸟专线。"}}, {"@type": "Question", "name": "Xcode下载十几个GB的iOS Simulator模拟器镜像太慢怎么加速？", "acceptedAnswer": {"@type": "Answer", "text": "开启客户端Mixed TUN模式并将苹果开发者CDN域名（`devimages-cdn.apple.com` / `developer.apple.com`）按实测在直连与高速深港IEPL专线间择优，下载模拟器速度直接拉满！"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=Clash配置教程">返回分类：Clash配置教程</a></li>
+    </ul>
+    <h1 class="page-title">macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置</h1>
+    <div class="page-meta">
+      <span class="tag">Clash配置教程</span>
+      <span>专题编号：#26</span>
+      <span>关联词：Mac睡眠唤醒断网修复 · 清理失效网络扩展 · 终端export代理配置 · Apple芯片原生客户端 · macOS流畅加速</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>用一组macOS用户每天必经的开合盖体验数据切入：理想状态下，当你早上一掀开MacBook Pro屏幕盖子，Wi-Fi与代理专线应当在 `0.8秒` 内无感恢复就绪；然而许多装卸过三四款不同代理软件（如早期CFW、Surge试用版、ClashX、V2rayU）的老Mac用户却饱受折磨——每次休眠唤醒都要断网半分钟，甚至打开「系统设置 -> 网络 -> VPN与过滤器」一看，里面横七竖八躺着五个删不掉的幽灵透明代理开关！给macOS网络栈做一次彻底的大扫除与Apple Silicon原生调优，你的Mac瞬间就能找回刚买来时的丝滑灵动。</p>
+    </div>
+
+    <section class="module-section" data-module="CASE">
+  <h2 id="mod-1">实战案例剖析：从频繁卡顿到丝滑秒开的macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置调优过程</h2>
+  <p>上海一位使用M3 Max MacBook Pro的iOS架构师苦恼了大半年：每次去会议室开会合上电脑走过去掀开盖子，Safari和Xcode拉包都要彻底卡死转圈四十秒，必须手动关掉Wi-Fi再重开才好。</p><p>打开「系统设置 -> 网络 -> VPN与过滤器」一查吓一跳：里面同时挂着两年前试用的两款旧代理软件的Transparent Proxy拦截器在跟现在的客户端抢夺唤醒包！彻底移除那两个残留过滤器并将客户端升级至最新原生Apple芯片版接入飞鸟vpn沪日IEPL专线后，合盖再开屏实测 `0.5秒` 瞬时满速连通。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-2">选型决策表格：不同场景下macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置关键指标全面比对</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>macOS加速配置方案</th><th>终端CLI/Xcode接管</th><th>系统干净度与功耗</th><th>适用Mac用户画像</th></tr></thead><tbody><tr><td>原生arm64客户端 + Mixed TUN</td><td>100%自动无感接管</td><td>★★★★★ Apple原生极低功耗</td><td>全栈工程师、AI重度用户主力推荐</td></tr>
+<tr><td>系统代理 + ~/.zshrc pon函数</td><td>敲pon按需精准接管</td><td>★★★★★ 零虚拟网卡极度纯净</td><td>极简主义开发者、轻度查资料用户</td></tr>
+<tr><td>App Store版 Sing-box / 小火箭</td><td>TUN级全盘接管</td><td>★★★★★ 苹果沙盒规范好卸载</td><td>多苹果设备iCloud同步党</td></tr>
+<tr><td>多软件混装残留旧Helper扩展</td><td>常发生唤醒抢占死锁</td><td>✕ 发热且合盖唤醒易断网</td><td>需立即按步骤一清理整治</td></tr></tbody></table></div><p>给你的Mac保持「唯一原生arm64客户端 + 零孤儿网络扩展残留」，是对苹果优秀UNIX网络栈最大的善待。</p>
+</section>
+<section class="module-section" data-module="GUIDE">
+  <h2 id="mod-3">落地配置教程：四步打通macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置完整最佳实践</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/shadowrocket.html">Shadowrocket小火箭进阶指南</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>大扫除第一步：彻底清除macOS残留的幽灵VPN与透明代理过滤器</strong><p>打开苹果左上角「系统设置 -> 网络 -> 点击【VPN与过滤器】（或过滤器与代理）」，检查列表里是否有早已卸载软件遗留的条目：选中失效条目点击底部减号 `-` 删除；若个别顽固System Extension删不掉，打开终端运行 `systemextensionsctl list` 查看并在访达恢复原App点击卸载辅助程序（或按规范清理 `/Library/LaunchDaemons` 下对应残留plist重启）。</p></li>
+<li class="step-item"><strong>大扫除第二步：检查Wi-Fi高级设置里的手动代理死端口残留</strong><p>进入「系统设置 -> 网络 -> Wi-Fi -> 点击当前连着的热点右侧【详细信息】 -> 代理」，如果当前没开代理软件却看到「网页代理HTTP」指着旧7890端口，将其手动拨回关闭点「好」。</p></li>
+<li class="step-item"><strong>换装原生Apple Silicon (aarch64) 现代客户端</strong><p>M1/M2/M3/M4芯片Mac用户请打开「活动监视器（Activity Monitor）」看「种类」一列：确认你的代理客户端和内核进程显示为 **「Apple」** 而非「Intel」！如显示Intel请立即前往本站下载中心换装 `aarch64 / arm64` 原生包。</p></li>
+<li class="step-item"><strong>在 ~/.zshrc 写入两行优雅的终端代理快捷开关（程序员最爱）</strong><p>对于平时只开系统代理不开TUN的轻量派Mac开发者，在 `~/.zshrc` 里加两个别名函数 `pon`（开启当前终端代理）与 `poff`（关闭当前终端代理），用时敲一下收放自如。</p></li></ol><p>下方送上Mac开发者人手必备的 `~/.zshrc` 终端一键开关代理函数，以及核查清理macOS网络扩展与DNS缓存的标准命令：</p><pre><code># 1. 写入 ~/.zshrc 的优雅终端代理快捷开关（默认对接本地 7897 混合端口，保存后 source ~/.zshrc）：
+alias pon=&#x27;export https_proxy=http://127.0.0.1:7897 http_proxy=http://127.0.0.1:7897 all_proxy=socks5://127.0.0.1:7897 &amp;&amp; echo &quot;✅ 终端代理已开启 (127.0.0.1:7897)&quot;&#x27;
+alias poff=&#x27;unset https_proxy http_proxy all_proxy HTTPS_PROXY HTTP_PROXY ALL_PROXY &amp;&amp; echo &quot;⏹️ 终端代理已关闭 (恢复直连)&quot;&#x27;
+
+# 2. 查看当前 macOS 已挂载的系统网络扩展 (System Extensions) 列表：
+systemextensionsctl list
+
+# 3. 休眠唤醒偶发解析卡顿时一键秒刷 macOS 系统 DNS 缓存：
+sudo dscacheutil -flushcache &amp;&amp; sudo killall -HUP mDNSResponder</code></pre><p>敲 `pon` 开启当前iTerm2窗口代理拉完Homebrew或GitHub代码，敲 `poff` 立刻恢复纯净直连——与系统TUN模式互为补充，优雅到了骨子里！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/macos.html">MacOS客户端配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-4">深层动因剖析：macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置背后的链路瓶颈与痛点根源</h2>
+  <p>自macOS Big Sur及后续版本淘汰传统内核扩展（kext）转向现代 **Network Extension（系统网络扩展框架）** 以来，任何开启过增强模式/TUN的代理软件都会在系统底层注册一个高优先级的 `Transparent Proxy / Packet Tunnel` 守护项。</p><p>如果你卸载某款旧软件时没有先在软件内部反注册辅助程序，而是直接把 `.app` 图标拖进废纸篓清空，那枚失去主人的孤儿网络扩展就会一直卡在macOS网络过滤链里拦截数据包，引发莫名其妙的断流与唤醒死锁！</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./clash-profile-subconverter-mastery.html">Clash订阅转换与远程配置教程：自定义分组策略、注入个人直连规则且不被更新覆盖</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-5">底层架构拆解：读懂macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置的关键组成要素</h2>
+  <p>一套清爽健康的现代macOS代理架构需理顺三个层面：**第一是干净单一的网络扩展项**（全系统只保留当前主力客户端如 Clash Verge Rev、Mihomo Party 或 Sing-box VT 的唯一扩展）；**第二是原生 `arm64 / aarch64` 二进制编译**（告别Rosetta 2 x86转译带来的内存翻倍与合盖唤醒延迟）；</p><p>**第三是Zsh终端（`~/.zshrc`）按需快捷开关函数**——在不常开TUN的轻量开发日也能敲两个字母 `px` 一秒接通终端代理。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-6">避坑核查清单：导致macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置失效的典型错误操作剖析</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>卸载Mac上开过增强模式/服务模式的软件直接拖进废纸篓了事</strong>：标准卸载礼仪：决定弃用某款Mac代理工具前，务必先打开它的设置页点击 **「关闭系统代理 -> 关闭TUN -> 卸载服务模式/Helper辅助程序」**，然后再把App拖进废纸篓，永远不留系统垃圾！</li>
+<li><strong>把 `export https_proxy` 写死在 `~/.zshrc` 顶层每次开终端默认强挂，忘开软件时连brew都报错</strong>：不要无条件写死在顶层自启！要么直接用客户端Mixed TUN自动无感接管，要么像上方示例那样做成 `pon / poff` 按需开关函数最稳妥。</li>
+<li><strong>M系列芯片Mac从旧Intel老Mac用「迁移助理」整机搬家把Intel x86旧版软件全搬了过来</strong>：用苹果迁移助理换新电脑的用户十有八九还在不知情地用Rosetta转译跑旧版x86客户端，重装一次arm64原生版续航与响应立竿见影。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-7">延伸实践指南：完成macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置后的本地自检与进阶路径</h2>
+  <p>马上动手花两分钟给爱机做个健康基线核查：点开活动监视器确认代理内核种类为 `Apple`、点开网络设置确认无多余失效VPN过滤项、测试一次合盖十秒再掀盖秒刷网页的速度——让你的Mac时刻保持巅峰状态！</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-8">全局要点凝练：构建高可靠macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置体系的黄金法则</h2>
+  <p>纵观全文对macOS系统网络扩展残留清理、睡眠唤醒断网修复与终端配置的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>定期巡检「系统设置 -> 网络 -> VPN与过滤器」，彻底铲除已卸载旧软件遗留的孤儿过滤扩展；</li>
+<li>Apple Silicon机型认准 `arm64 / aarch64` 原生编译客户端，根除转译损耗与休眠唤醒延迟；</li>
+<li>善用 `~/.zshrc` 的 `pon / poff` 快捷函数或纯净Mixed TUN，让macOS终端开发如虎添翼。</li></ul><p>将上述原则与 <a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+
+    <div style="margin-top:2rem;">
+  <h3>延伸技术问答补充</h3>
+  <div class="faq-list"><div class="faq-item"><button class="faq-question" type="button">在「活动监视器」里看到 `verge-mihomo` 接收发送了几个G的字节，是它偷跑了我这么多流量吗？</button><div class="faq-answer"><p>完全不是偷跑！因为本机所有浏览器的视频与网页数据都要从本地回环接口流经内核进程转发（哪怕是国内B站直连数据在TUN模式下也会路过内核过一眼直连放行），所以活动监视器统计的是你全电脑的总过路吞吐量！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">macOS升级大版本（如升至Sequoia）后打开开源客户端提示「未打开 / 无法验证」怎么最快放行？</button><div class="faq-answer"><p>苹果在新版macOS收紧了右键打开菜单：直接在终端运行 `sudo xattr -rd com.apple.quarantine /Applications/软件名.app` 回车输开机密码，1秒钟永久解除隔离属性正常秒开！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">Mac插着雷雳扩展坞有线千兆网口又连着Wi-Fi，代理会走哪张网卡？</button><div class="faq-answer"><p>macOS严格按照「网络设置 -&gt; 服务顺序（Service Order）」排在最上面的活跃网卡出站；把有线以太网拖到Wi-Fi上方即可优先走低延迟有线千兆口连接飞鸟专线。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">Xcode下载十几个GB的iOS Simulator模拟器镜像太慢怎么加速？</button><div class="faq-answer"><p>开启客户端Mixed TUN模式并将苹果开发者CDN域名（`devimages-cdn.apple.com` / `developer.apple.com`）按实测在直连与高速深港IEPL专线间择优，下载模拟器速度直接拉满！</p></div></div></div>
+</div>
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a>、<a href="../downloads/macos.html">MacOS客户端配置手册</a> 与 <a href="../downloads/clash.html">Clash规则分流核心教程</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=Clash配置教程" class="btn btn-outline btn-sm">返回「Clash配置教程」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./webrtc-ipv6-leak-prevention-guide.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</strong>
+      </a>
+      <a href="./windows-uwp-loopback-tun-troubleshooting.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>Windows平台疑难杂症克星：解决微软商店无法联网、UWP回环限制与虚拟网卡驱动冲突</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">Clash配置教程</span></div>
+          <h3 class="card-title"><a href="./clash-profile-subconverter-mastery.html">Clash订阅转换与远程配置教程：自定义分组策略、注入个人直连规则且不被更新覆盖</a></h3>
+          <div class="card-footer"><a href="./clash-profile-subconverter-mastery.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="./how-to-choose-reliable-airport.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a></h3>
+          <div class="card-footer"><a href="./objective-airport-testing-metrics.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a></h3>
+          <div class="card-footer"><a href="./avoid-airport-security-privacy-risks.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./all-weather-airport-stability-secrets.html">特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</a></h3>
+          <div class="card-footer"><a href="./all-weather-airport-stability-secrets.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a></li>
+        <li><a href="../downloads/macos.html">MacOS客户端配置手册</a></li>
+        <li><a href="../downloads/clash.html">Clash规则分流核心教程</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

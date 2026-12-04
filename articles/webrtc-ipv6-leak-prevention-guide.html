@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="从一次打开Whoer匿名度自检发现评分跌至60%的真实漏网现场切入，手把手教你封堵WebRTC STUN探测、国内运营商IPv6旁路直连与DNS泄漏三大隐私缺口。">
+  <meta name="keywords" content="WebRTC真实IP泄漏防护,禁用IPv6旁路泄漏,全方位匿名检测方法,浏览器隐私加固,安全分流">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/webrtc-ipv6-leak-prevention-guide.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄", "description": "从一次打开Whoer匿名度自检发现评分跌至60%的真实漏网现场切入，手把手教你封堵WebRTC STUN探测、国内运营商IPv6旁路直连与DNS泄漏三大隐私缺口。", "keywords": "WebRTC真实IP泄漏防护,禁用IPv6旁路泄漏,全方位匿名检测方法,浏览器隐私加固,安全分流", "articleSection": "网络加速知识", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/webrtc-ipv6-leak-prevention-guide.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄", "item": "https://ifeiniao.xyz/articles/webrtc-ipv6-leak-prevention-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "苹果iPhone开着Shadowrocket或Sing-box会有WebRTC和IPv6泄漏吗？", "acceptedAnswer": {"@type": "Answer", "text": "只要你在Shadowrocket「设置 -> 隧道」中确认关闭了「包括IPv6路由」（Sing-box设 `ipv4_only`），由于iOS VPN原生就是系统级三层隧道接管全部UDP，天然免疫WebRTC真实IP泄漏，安全性极高！"}}, {"@type": "Question", "name": "WebRTC检测页里看到 `198.18.0.1` 或 `172.19.0.1` 算泄漏吗？", "acceptedAnswer": {"@type": "Answer", "text": "完全不算！那是你本机客户端TUN虚拟网卡的虚拟私有内网号（全世界几百万人都是同一个 `172.19.0.1`），不含任何个人地理信息。"}}, {"@type": "Question", "name": "平时只是普通查资料看YouTube视频，没做跨境电商多开，用得着开那么严吗？", "acceptedAnswer": {"@type": "Answer", "text": "普通查资料学习只要配好 `Fake-IP` 和 `ipv6: false`（防止流媒体弹代理警告与DNS污染）就已经足够清爽够用了，按需启用即可。"}}, {"@type": "Question", "name": "本站的网络检测工具能帮我看当前WebRTC收集到了几个UDP候选吗？", "acceptedAnswer": {"@type": "Answer", "text": "能！直接点击本站导航栏的「网络连通性检测」，第六项卡片会实时调用浏览器STUN探针汇报当前UDP候选收集状态。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=网络加速知识">返回分类：网络加速知识</a></li>
+    </ul>
+    <h1 class="page-title">跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</h1>
+    <div class="page-meta">
+      <span class="tag">网络加速知识</span>
+      <span>专题编号：#25</span>
+      <span>关联词：WebRTC真实IP泄漏防护 · 禁用IPv6旁路泄漏 · 全方位匿名检测方法 · 浏览器隐私加固 · 安全分流</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>还原一个让无数自以为已经挂好代理的用户冷汗直冒的检测现场：明明右上角显示已经连上了美国圣何塞专线，打开普通IP网站也显示加州地址，可一旦点进专业的 `browserleaks.com` 或 `whoer.net` 做全方位匿名度体检，页面正下方突然亮起三盏刺眼的红灯——WebRTC一栏赫然印着你家里电信宽带的真实公网IP、IPv6一栏暴露了国内 `240e:...` 省份地址、DNS服务器列表里还躺着本地市级联通递归节点！今天我们就把 **WebRTC、IPv6双栈旁路与本地DNS** 这三大最隐蔽的「真实身份后门」一次性彻底焊死。</p>
+    </div>
+
+    <section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-1">常见反模式警示：为什么很多人的封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏越调越慢？</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>在 `ipleak.net` 测DNS时看到一个香港/日本Cloudflare节点就吓得以为DNS漏了</strong>：学会正确看报告：**只要DNS检测结果里没有出现「China Telecom / Unicom / Mobile 中国国内省份IP」，全都是海外Cloudflare/Google服务器IP，那就代表100%零泄漏完全健康**！因为你的日本/香港专线本来就是在当地找最近的Cloudflare解析的！</li>
+<li><strong>一刀切用插件彻底阉割销毁浏览器的WebRTC对象导致Google Meet和AI语音全残废</strong>：选「禁用非代理UDP（Disable non-proxied UDP）」或开TUN接管才是高级做法，既防漏真实IP又不破坏正常的在线语音视频功能。</li>
+<li><strong>忽略了电脑时区与浏览器界面语言在极端防关联场景的配合</strong>：如果运营严苛的海外本土电商店铺，除了网络三防零泄漏外，在指纹浏览器或独立系统账户中将时区与出口国家对齐会更加稳妥。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="HOW">
+  <h2 id="mod-2">技术链路追踪：从请求发起至加密回传看懂封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏</h2>
+  <p>为什么开启客户端 **Mixed TUN模式（配合 `strict-route: true` 与 `ipv6: false`）** 是封堵三大漏洞的终极杀手锏？因为在 `strict-route` 严格虚拟网卡路由下：首先，未开启代理的IPv6出站包在路由表层被直接拦截抑制，彻底斩断IPv6双栈穿帮；</p><p>其次，浏览器WebRTC发往STUN服务器（UDP 3478/19302端口）的探测包也被TUN虚拟网卡强制收编送入飞鸟vpn加密专线——网站探测出来的WebRTC公网IP就变成了100%干净的飞鸟海外专线出口IP，连禁用WebRTC影响语音通话的副作用都没有！</p><div class="callout callout-tip"><strong>底层交互核查提示</strong>理解数据流转路径后，你可以通过 <a href="../network-test.html">在线网络连通性检测</a> 实测本地浏览器的TCP握手耗时与DoH加密解析状态，印证上述机制在当前宽带下的实际响应。</div>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-3">一线诊断样本：跨运营商宽带下封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏前后指标实测还原</h2>
+  <p>义乌一位经营三个美区TikTok与Etsy手工品店铺的卖家，以前只开普通HTTP系统代理且家里光猫开了IPv6，新注册的店铺总是莫名其妙在第二天收到风控审核邮件。</p><p>跑了一次泄漏检测才恍然大悟：虽然HTTP走了美西代理，但网页后台WebRTC脚本把浙江电信IPv4与IPv6底裤看了个精光！立即按本篇四步启用 `strict-route TUN` 加 `Disable non-proxied UDP` 双重加固并固定飞鸟vpn美西原生专线后，匿名度检测直接拉满100%，新老店铺稳稳运营至今零关联风控。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-4">体系化认知：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏在现代代理链路中的角色定位</h2>
+  <p>完整的跨境防泄漏工程（Zero-Leak Hardening）必须同时锁紧三道阀门：**第一道阀（防DNS泄漏）**——确保海外域名的解析服务器列表100%只出现远端专线所在地的纯净上游（如Cloudflare/Google海外节点），绝不出现中国境内ISP DNS；</p><p>**第二道阀（防IPv6旁路泄漏）**——要么由TUN虚拟网卡全量接管丢弃未代理IPv6，要么在客户端明确禁用IPv6双栈；**第三道阀（防WebRTC STUN泄漏）**——利用三层TUN接管UDP STUN包或调整浏览器WebRTC路由策略。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>三大隐私泄漏源</th><th>高发触发条件</th><th>暴露的敏感信息</th><th>终极根治手段</th></tr></thead><tbody><tr><td>WebRTC STUN 泄漏</td><td>仅开HTTP系统代理未管UDP</td><td>家庭宽带真实IPv4与局域网IP</td><td>开 strict-route TUN 或禁非代理UDP</td></tr>
+<tr><td>IPv6 双栈旁路泄漏</td><td>光猫有IPv6且客户端未关ipv6</td><td>精准到区县级的国内运营商IPv6</td><td>客户端顶层与DNS同步设 ipv6: false</td></tr>
+<tr><td>本地 DNS 递归泄漏</td><td>未开Fake-IP或浏览器私设国内DoH</td><td>真实所在省份与访问域名记录</td><td>启用 Fake-IP + any:53 双栈劫持</td></tr>
+<tr><td>Windows 多宿主智能解析</td><td>Win10/11多网卡同时并发查DNS</td><td>物理网卡抢答泄漏本地DNS</td><td>开启 TUN strict-route: true 锁死</td></tr></tbody></table></div><p>堵住这四个不起眼的底层筛孔，你的跨境隐私安全壁垒才算真正做到了滴水不漏。</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-5">为什么常规默认设置难以应对封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏？</h2>
+  <p>传统系统HTTP代理只是一道松散的前门：浏览器在加载普通网页HTML时乖乖走前门，可一旦网页嵌入了一段3行的JavaScript WebRTC音视频打洞探测代码，浏览器底层引擎默认会绕过HTTP代理直接向谷歌STUN服务器发起原生UDP探测，瞬间把你家光猫的真实公网IP上报给对方网站！</p><p>与此同时，国内光纤普及IPv6后，若客户端只接管了IPv4而放任IPv6裸奔，支持双栈的海外风控系统（如Netflix、Google、TikTok、Stripe）只需读取IPv6连接头就能一秒看穿你的真实物理城市！</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./mtu-mss-clamping-tcp-optimization.html">跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="GUIDE">
+  <h2 id="mod-6">手把手调校流程：在主流客户端中正确落地封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/ios.html">iOS端安全获取与配置教程</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>第一步：在客户端配置中双关IPv6并开启Fake-IP</strong><p>检查Clash Meta或Sing-box顶层配置与DNS块，确保 `ipv6: false` 与 `dns.ipv6: false` 均已设定，开启 `enhanced-mode: fake-ip` 拦截本地一切明文53端口外发。</p></li>
+<li class="step-item"><strong>第二步：高风控业务开启TUN + strict-route接管WebRTC UDP</strong><p>在进行海外电商多店铺运营、支付绑定或流媒体观影时，启用客户端 `tun` 模式并打开 `strict-route: true`（Windows多网卡防旁路锁），让所有UDP STUN探测包全部乖乖穿过专线出口。</p></li>
+<li class="step-item"><strong>第三步：纯系统代理模式下调整Chrome内置WebRTC隐私策略</strong><p>如果你在办公电脑上不便开启TUN虚拟网卡、只开了普通HTTP系统代理，请在Chrome安装官方扩展 `WebRTC Network Limiter` 并勾选 **「Disable non-proxied UDP（禁用未走代理的UDP）」**，即可在不装驱动的前提下100%封死WebRTC漏IP！</p></li>
+<li class="step-item"><strong>第四步：用本站网络检测与BrowserLeaks执行闭环复核</strong><p>设置完毕后，先运行本站内置的「六维在线网络检测」，再打开 `ipleak.net` 或 `browserleaks.com/webrtc` 核对：确认IPv4显示海外专线、IPv6显示未连接、WebRTC无国内公网IP、DNS列表全为海外节点即告100%满分达标！</p></li></ol><p>下方展示实现「DNS + IPv6 + WebRTC 三位一体零泄漏」的 Clash Meta 严密防护标准配置块：</p><pre><code># 1. 彻底关闭 IPv6 双栈旁路隐患：
+ipv6: false
+
+# 2. Fake-IP + 加密 DoH 封堵本地运营商 DNS 嗅探与泄漏：
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  nameserver:
+    - https://223.5.5.5/dns-query
+
+# 3. 严格路由 TUN 接管全机 UDP (含 WebRTC STUN 3478/19302 探测包)：
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  strict-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53</code></pre><p>在开启上面这套配置后去测 `browserleaks.com/webrtc`：你会惊喜地发现WebRTC功能依然绿灯可用（不影响ChatGPT实时语音和在线会议），但显示的公网IP已经100%变成了你的飞鸟海外专线IP！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-7">后续调优方向：将封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏融入长期稳定跨境工作流</h2>
+  <p>跨设备安全加固收束：花三分钟同步检查你桌面PC、随身笔记本与主力手机的 `ipv6: false` 状态，跑一次双栈与WebRTC在线自检留底。一次加固到位，让你的真实数字足迹从此深藏幕后。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-8">技术复盘小结：把握封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏稳定性与速度平衡的核心逻辑</h2>
+  <p>纵观全文对封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS泄漏的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>认清普通HTTP系统代理管不住WebRTC原生UDP与双栈IPv6直连的先天局限；</li>
+<li>锁死 `ipv6: false` + `Fake-IP` + `strict-route Mixed TUN` 黄金铁三角，实现不断语音功能的无损防泄漏；</li>
+<li>学会正确判读DNS泄漏检测页：无中国境内运营商递归IP出现即为满分安全态。</li></ul><p>将上述原则与 <a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+
+    <div style="margin-top:2rem;">
+  <h3>延伸技术问答补充</h3>
+  <div class="faq-list"><div class="faq-item"><button class="faq-question" type="button">苹果iPhone开着Shadowrocket或Sing-box会有WebRTC和IPv6泄漏吗？</button><div class="faq-answer"><p>只要你在Shadowrocket「设置 -&gt; 隧道」中确认关闭了「包括IPv6路由」（Sing-box设 `ipv4_only`），由于iOS VPN原生就是系统级三层隧道接管全部UDP，天然免疫WebRTC真实IP泄漏，安全性极高！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">WebRTC检测页里看到 `198.18.0.1` 或 `172.19.0.1` 算泄漏吗？</button><div class="faq-answer"><p>完全不算！那是你本机客户端TUN虚拟网卡的虚拟私有内网号（全世界几百万人都是同一个 `172.19.0.1`），不含任何个人地理信息。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">平时只是普通查资料看YouTube视频，没做跨境电商多开，用得着开那么严吗？</button><div class="faq-answer"><p>普通查资料学习只要配好 `Fake-IP` 和 `ipv6: false`（防止流媒体弹代理警告与DNS污染）就已经足够清爽够用了，按需启用即可。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">本站的网络检测工具能帮我看当前WebRTC收集到了几个UDP候选吗？</button><div class="faq-answer"><p>能！直接点击本站导航栏的「网络连通性检测」，第六项卡片会实时调用浏览器STUN探针汇报当前UDP候选收集状态。</p></div></div></div>
+</div>
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a>、<a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a> 与 <a href="../downloads/android.html">Android分应用代理教程</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=网络加速知识" class="btn btn-outline btn-sm">返回「网络加速知识」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./reality-tls13-handshake-camouflage.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Reality协议抗探测原理拆解：详解TLS 1.3零特征转发如何抵御主动探测与特征识别</strong>
+      </a>
+      <a href="./macos-network-extension-clash-guide.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>macOS代理环境深度清理与优化：解决系统网络扩展残留、睡眠唤醒断网与终端环境变量配置</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./mtu-mss-clamping-tcp-optimization.html">跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复</a></h3>
+          <div class="card-footer"><a href="./mtu-mss-clamping-tcp-optimization.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="./how-to-choose-reliable-airport.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a></h3>
+          <div class="card-footer"><a href="./objective-airport-testing-metrics.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a></h3>
+          <div class="card-footer"><a href="./avoid-airport-security-privacy-risks.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./all-weather-airport-stability-secrets.html">特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</a></h3>
+          <div class="card-footer"><a href="./all-weather-airport-stability-secrets.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a></li>
+        <li><a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a></li>
+        <li><a href="../downloads/android.html">Android分应用代理教程</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="打破点开TUN按钮就万事大吉的认知盲区，深度拆解Mihomo内核auto-route、strict-route、auto-detect-interface与DNS劫持防死锁环路的底层调校方法。">
+  <meta name="keywords" content="auto-route配置,DNS劫持防环路,Mihomo透明网关,strict-route作用,桌面端TUN详解">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/clash-meta-tun-dns-hijack-setup.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路", "description": "打破点开TUN按钮就万事大吉的认知盲区，深度拆解Mihomo内核auto-route、strict-route、auto-detect-interface与DNS劫持防死锁环路的底层调校方法。", "keywords": "auto-route配置,DNS劫持防环路,Mihomo透明网关,strict-route作用,桌面端TUN详解", "articleSection": "Clash Meta教程", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/clash-meta-tun-dns-hijack-setup.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路", "item": "https://ifeiniao.xyz/articles/clash-meta-tun-dns-hijack-setup.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么Windows任务栏右下角变成「小地球无Internet」时其实网页还能打开？", "acceptedAnswer": {"@type": "Answer", "text": "因为Windows靠定期访问 `www.msftconnecttest.com` 核对返回IP来判断有没有网；若该域名被Fake-IP劫持返回了 `198.18.x.x` 虚拟内网IP，Windows就会误以为处在未登录的酒店Wi-Fi而亮起小地球——按上方示例加进 `fake-ip-filter` 立刻恢复正常图标！"}}, {"@type": "Question", "name": "TUN堆栈里的 `system` 和 `mixed` 在最新版Mihomo里怎么选？", "acceptedAnswer": {"@type": "Answer", "text": "日常无脑选 `mixed` 最均衡稳健（TCP享受系统内核极速吞吐、UDP享受gVisor高兼容）；若追求极致万兆压测也可测 `system`。"}}, {"@type": "Question", "name": "开启TUN后本地局域网共享打印机找不到了怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "在 `tun` 下方添加 `route-exclude-address: [192.168.0.0/16, 10.0.0.0/8]` 并确认 `*.local` 已在 `fake-ip-filter` 中，局域网mDNS打印机发现即刻秒通。"}}, {"@type": "Question", "name": "Linux桌面（Ubuntu/Fedora）开启Mihomo TUN需要什么权限？", "acceptedAnswer": {"@type": "Answer", "text": "需要为 `mihomo` 二进制文件赋予网络管理能力：`sudo setcap cap_net_admin,cap_net_bind_service=+ep ./mihomo`，即可免root全盘透明加速。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=Clash Meta教程">返回分类：Clash Meta教程</a></li>
+    </ul>
+    <h1 class="page-title">Clash Meta透明网关配置教程：精细调校auto-route、strict-route与DNS劫持防环路</h1>
+    <div class="page-meta">
+      <span class="tag">Clash Meta教程</span>
+      <span>专题编号：#07</span>
+      <span>关联词：auto-route配置 · DNS劫持防环路 · Mihomo透明网关 · strict-route作用 · 桌面端TUN详解</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>先纠正一个在桌面与软路由玩家中极普遍的认知盲区：不少人以为配置透明虚拟网卡只要写一行 `tun: enable: true` 就大功告成了，结果一启动开关，要么CPU风扇瞬间起飞100%满载陷入自己转发自己的「无限路由死循环（Routing Loop）」，要么系统多网卡环境下DNS查询石沉大海导致所有网页解析超时！读懂 **`auto-route`、`strict-route`、`auto-detect-interface` 与 `dns-hijack`** 这四个核心齿轮是如何严丝合缝咬合运转的，才是驾驭Mihomo透明网关的真正入门证。</p>
+    </div>
+
+    <section class="module-section" data-module="GUIDE">
+  <h2 id="mod-1">手把手调校流程：在主流客户端中正确落地Clash Meta透明网关auto-route、strict-route与DNS防环路调校</h2>
+  <p>为确保配置改动安全可逆，建议在执行下方步骤前先备份现有订阅配置，并对照 <a href="../downloads/ios.html">iOS端安全获取与配置教程</a> 核对客户端内核版本：</p><ol class="step-list"><li class="step-item"><strong>先配妥内置DNS与Fake-IP再激活TUN虚拟网卡</strong><p>铁律：无DNS不TUN！在开启 `tun.enable` 前，必须确保顶层 `dns.enable: true` 且 `enhanced-mode: fake-ip` 已正确配置可用的国内直连DoH（如 `223.5.5.5`）用于解析机场入口自身域名。</p></li>
+<li class="step-item"><strong>配齐防环路与UDP/TCP双栈53端口DNS劫持</strong><p>确认 `auto-route: true` 与 `auto-detect-interface: true` 成对出现；在 `dns-hijack` 中同时写上 `any:53`（管UDP）与 `tcp://any:53`（管TCP DNS查询），不留半点泄漏缝隙。</p></li>
+<li class="step-item"><strong>按需调整strict-route应对虚拟机或内网双网卡共存</strong><p>日常单宽带环境强烈推荐开启 `strict-route: true` 彻底防泄漏；但若你同时在跑Docker网桥、WSL2自定义子网或公司内网双网卡遇到内网不通时，可将内网段写入 `route-exclude-address` 或将 `strict-route` 设为 `false`。</p></li>
+<li class="step-item"><strong>为高频局域网广播与NTP授时配置fake-ip-filter豁免</strong><p>在 `fake-ip-filter` 中放行 `*.lan`、`*.local`、`+.msftconnecttest.com`（防止Windows右下角小地球图标误报无Internet连接）与系统授时域名。</p></li></ol>
+</section>
+<section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-2">实战代码拆解：面向生产环境的Clash Meta透明网关auto-route、strict-route与DNS防环路调校配置实例</h2>
+  <p>下方是一份零环路、防Windows小地球断网假警报、且彻底封堵DNS泄漏的生产级 Clash Meta TUN + DNS 联动配置：</p><pre><code>dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - &quot;*.lan&quot;
+    - &quot;*.local&quot;
+    - &quot;+.msftconnecttest.com&quot;
+    - &quot;+.msftncsi.com&quot;
+    - &quot;ntp.aliyun.com&quot;
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://223.5.5.5/dns-query
+
+tun:
+  enable: true
+  stack: mixed
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  auto-route: true
+  strict-route: true
+  auto-detect-interface: true
+  mtu: 1420</code></pre><p>看准 `default-nameserver`（纯数字IP的引导DNS）：它的唯一职责是帮客户端在刚启动的第0.1秒把加密DoH域名 `dns.alidns.com` 和机场入口域名解析出来，绝不能在里面填域名否则会引发启动死锁！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-3">为什么常规默认设置难以应对Clash Meta透明网关auto-route、strict-route与DNS防环路调校？</h2>
+  <p>在网络层（OSI Layer 3）虚拟出一张接管全机流量的网卡是一项牵一发动全身的底层工程：因为代理客户端内核自己发往远端专线入口的数据包，同样要走操作系统的网络栈发出！</p><p>如果没有做好物理出口网卡绑定，内核刚把加密包发出去，又被自己的TUN虚拟网卡拦回来再加一层密——不到半秒钟内存与CPU就会被指数级膨胀的套娃包彻底跑崩。</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./router-openwrt-openclash-passwall-tips.html">家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="CASE">
+  <h2 id="mod-4">一线诊断样本：跨运营商宽带下Clash Meta透明网关auto-route、strict-route与DNS防环路调校前后指标实测还原</h2>
+  <p>成都一位使用Windows 11工作站跑本地K8s集群与跨国开发的架构师，开启某网上抄来的半吊子TUN配置后，每次一连上代理右下角Wi-Fi图标立刻变成「黄色感叹号 / 小地球无Internet访问」，导致Outlook与OneDrive看到系统报离线干脆罢工不联网。</p><p>对照上方标准模板将微软网络连通性探测域名 `+.msftconnecttest.com` 与 `+.msftncsi.com` 补入 `fake-ip-filter`（使其返回真实IP通过Windows在线检测）并校准 `strict-route` 排除本地容器网段后，右下角Wi-Fi图标立即恢复满格在线态，全机容器与Office套件顺畅如飞。</p><p>类似跨网与高峰期体验波动的延伸讨论，还可进一步阅读 <a href="./trojan-tls-sni-certificate-troubleshooting.html">Trojan协议连接排错详解：深入解析SNI域名匹配、证书链校验与ALPN协商机制</a> 以建立完整的对照视角。</p>
+</section>
+<section class="module-section" data-module="FAQ">
+  <h2 id="mod-5">核心问答汇编：针对Clash Meta透明网关auto-route、strict-route与DNS防环路调校细节边界的深度答疑</h2>
+  <p>围绕「Clash Meta透明网关auto-route、strict-route与DNS防环路调校」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">为什么Windows任务栏右下角变成「小地球无Internet」时其实网页还能打开？</button><div class="faq-answer"><p>因为Windows靠定期访问 `www.msftconnecttest.com` 核对返回IP来判断有没有网；若该域名被Fake-IP劫持返回了 `198.18.x.x` 虚拟内网IP，Windows就会误以为处在未登录的酒店Wi-Fi而亮起小地球——按上方示例加进 `fake-ip-filter` 立刻恢复正常图标！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">TUN堆栈里的 `system` 和 `mixed` 在最新版Mihomo里怎么选？</button><div class="faq-answer"><p>日常无脑选 `mixed` 最均衡稳健（TCP享受系统内核极速吞吐、UDP享受gVisor高兼容）；若追求极致万兆压测也可测 `system`。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">开启TUN后本地局域网共享打印机找不到了怎么办？</button><div class="faq-answer"><p>在 `tun` 下方添加 `route-exclude-address: [192.168.0.0/16, 10.0.0.0/8]` 并确认 `*.local` 已在 `fake-ip-filter` 中，局域网mDNS打印机发现即刻秒通。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">Linux桌面（Ubuntu/Fedora）开启Mihomo TUN需要什么权限？</button><div class="faq-answer"><p>需要为 `mihomo` 二进制文件赋予网络管理能力：`sudo setcap cap_net_admin,cap_net_bind_service=+ep ./mihomo`，即可免root全盘透明加速。</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-6">常见反模式警示：为什么很多人的Clash Meta透明网关auto-route、strict-route与DNS防环路调校越调越慢？</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>在 `default-nameserver` 引导DNS里填了带字母的 `https://...` 域名</strong>：引导DNS是用来解析其他加密DNS域名的「第一块垫脚石」，这里只能填 `223.5.5.5` 或 `119.29.29.29` 这样的纯数字IPv4地址！</li>
+<li><strong>软路由旁路由模式下照搬桌面端的 `auto-route` 却没配好网桥绕过</strong>：Linux/OpenWrt做局域网透明网关时需注意区分本机出站与局域网转发流量，使用OpenClash或Nikki插件内置的一键TUN/TProxy防火墙规则比手写裸路由表更安全防环路。</li>
+<li><strong>只劫持了UDP `any:53` 忘了写 `tcp://any:53`</strong>：当DNS响应包超过512字节时标准协议会自动回退用TCP 53端口重查，漏写 `tcp://any:53` 会导致大记录海外域名泄漏到运营商网内。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-7">技术复盘小结：把握Clash Meta透明网关auto-route、strict-route与DNS防环路调校稳定性与速度平衡的核心逻辑</h2>
+  <p>纵观全文对Clash Meta透明网关auto-route、strict-route与DNS防环路调校的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>严守「先通Fake-IP与纯数字引导DNS、再开TUN网卡」的启动顺序铁律；</li>
+<li>锁定 `auto-route` + `auto-detect-interface` + 双栈 `any:53` 劫持黄金组合，彻底根除路由死循环与DNS泄漏；</li>
+<li>补齐 `msftconnecttest` 等系统探测豁免，消除Windows假离线小地球困扰。</li></ul><div class="table-wrap"><table class="data-table"><thead><tr><th>TUN核心参数项</th><th>开启后的核心作用</th><th>设置不当的典型故障</th><th>桌面端推荐值</th></tr></thead><tbody><tr><td>auto-route</td><td>自动向系统注入全局虚拟网卡路由</td><td>关闭则需手工敲route命令接管流量</td><td>true (必开)</td></tr>
+<tr><td>auto-detect-interface</td><td>出站流量直绑真实物理网卡防死循环</td><td>关闭会导致流量无限自吞CPU飙100%</td><td>true (救命必开)</td></tr>
+<tr><td>strict-route</td><td>阻止Windows多网卡旁路DNS/UDP泄漏</td><td>内网双网卡未配排除段时可能挡内网</td><td>true (配排除段)</td></tr>
+<tr><td>fake-ip-filter</td><td>指定特定域名跳过虚拟IP返回真IP</td><td>漏配msftconnecttest会导致小地球图标</td><td>配齐lan与微软探测域</td></tr></tbody></table></div><p>四个参数各司其职，理解了它们之间的因果链条，TUN透明网关就会成为你最听话的底层利器。</p><p>将上述原则与 <a href="./vmess-alterid-zero-modern-security.html">Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-8">后续调优方向：将Clash Meta透明网关auto-route、strict-route与DNS防环路调校融入长期稳定跨境工作流</h2>
+  <p>随着操作系统内核eBPF与用户态高性能网络栈的持续演进，三层透明代理的资源损耗已趋近于零。把这份经过千锤百炼的TUN+DNS配置模板存入你的本地扩展库，享受真正无死角、零感知的现代桌面加速体验。</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a>、<a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a> 与 <a href="../downloads/android.html">Android分应用代理教程</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=Clash Meta教程" class="btn btn-outline btn-sm">返回「Clash Meta教程」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./clash-profile-subconverter-mastery.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Clash订阅转换与远程配置教程：自定义分组策略、注入个人直连规则且不被更新覆盖</strong>
+      </a>
+      <a href="./shadowrocket-url-scheme-shortcuts.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>Shadowrocket自动化进阶：搭配iOS快捷指令实现连入指定Wi-Fi自动开关代理与切换节点</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">Clash Meta教程</span></div>
+          <h3 class="card-title"><a href="./router-openwrt-openclash-passwall-tips.html">家庭软路由与网关透明代理避坑：合理控制规则集规模、防范国内流量误入隧道与DNS分流设计</a></h3>
+          <div class="card-footer"><a href="./router-openwrt-openclash-passwall-tips.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Trojan协议介绍</span></div>
+          <h3 class="card-title"><a href="./trojan-tls-sni-certificate-troubleshooting.html">Trojan协议连接排错详解：深入解析SNI域名匹配、证书链校验与ALPN协商机制</a></h3>
+          <div class="card-footer"><a href="./trojan-tls-sni-certificate-troubleshooting.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Vmess协议介绍</span></div>
+          <h3 class="card-title"><a href="./vmess-alterid-zero-modern-security.html">Vmess协议现代安全配置规范：为什么必须弃用旧版AlterId并全面启用AEAD头部保护</a></h3>
+          <div class="card-footer"><a href="./vmess-alterid-zero-modern-security.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Reality协议介绍</span></div>
+          <h3 class="card-title"><a href="./reality-tls13-handshake-camouflage.html">Reality协议抗探测原理拆解：详解TLS 1.3零特征转发如何抵御主动探测与特征识别</a></h3>
+          <div class="card-footer"><a href="./reality-tls13-handshake-camouflage.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./webrtc-ipv6-leak-prevention-guide.html">跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</a></h3>
+          <div class="card-footer"><a href="./webrtc-ipv6-leak-prevention-guide.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a></li>
+        <li><a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a></li>
+        <li><a href="../downloads/android.html">Android分应用代理教程</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

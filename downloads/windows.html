@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows客户端安装与排障手册：驱动签名校验、防火墙放行与UWP回环修复 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="Windows客户端安装与排障手册：驱动签名校验、防火墙放行与UWP回环修复。涵盖Windows代理客户端套件（Clash Verge Rev / V2rayN）环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。">
+  <meta name="keywords" content="Windows客户端下载,电脑代理软件,Windows版Clash,系统代理配置,TUN模式开启,飞鸟vpn电脑版">
+  <link rel="canonical" href="https://ifeiniao.xyz/downloads/windows.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Windows代理客户端套件（Clash Verge Rev / V2rayN）", "operatingSystem": "Windows 10 / Windows 11 (x64 & ARM64)", "applicationCategory": "NetworkingApplication", "description": "Windows客户端安装与排障手册：驱动签名校验、防火墙放行与UWP回环修复。涵盖Windows代理客户端套件（Clash Verge Rev / V2rayN）环境要求、分步安装教程、界面截图说明、分流调优技巧与常见问题排障。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Windows提示防火墙拦截内核程序时该如何选择？", "acceptedAnswer": {"@type": "Answer", "text": "首次启动或切换内核时，Windows Defender防火墙会弹出网络访问提示，请务必同时勾选「专用网络」与「公用网络」并点击允许访问，否则本地端口与局域网共享将被阻断。"}}, {"@type": "Question", "name": "导入订阅时报错 Network Error 或 Timeout 怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "首先检查客户端自身是否残留了失效的代理端口导致「套娃死循环」——请先关闭系统代理开关，将订阅下载方式设为直连（Direct）重试；若本地运营商屏蔽了订阅域名，可在飞鸟vpn后台切换备用订阅域名链接。"}}, {"@type": "Question", "name": "Windows开启TUN模式后虚拟网卡创建失败如何处理？", "acceptedAnswer": {"@type": "Answer", "text": "通常是未安装后台Service服务或第三方安全卫士拦截了Wintun驱动注册。请在客户端设置中点击「重装服务模式」并以管理员权限重启软件即可恢复。"}}, {"@type": "Question", "name": "为什么测试节点都有绿色延迟数字，浏览器却依然打不开海外网页？", "acceptedAnswer": {"@type": "Answer", "text": "请检查浏览器是否安装了SwitchyOmega等代理扩展并处于错误的固定配置状态；将其切换为「系统代理」后即可恢复由客户端统一分流。"}}, {"@type": "Question", "name": "玩外服联机游戏时应该开系统代理还是TUN模式？", "acceptedAnswer": {"@type": "Answer", "text": "绝大多数独立客户端游戏不读取系统HTTP代理且依赖UDP数据包传输，必须开启TUN虚拟网卡模式并选择标注支持UDP转发的低延迟IPLC/IEPL节点。"}}, {"@type": "Question", "name": "Windows睡眠唤醒后偶尔出现节点断流如何快速恢复？", "acceptedAnswer": {"@type": "Answer", "text": "电脑休眠会导致TCP长连接会话失效，在客户端设置中开启「网络变化自动重置连接」或点击面板上的「断开全部活动连接」按钮，1秒内即可重新握手恢复。"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html" class="active">客户端下载</a></li>
+        <li><a href="../articles/index.html">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">首页</a></li>
+      <li><a href="./index.html">客户端下载中心</a></li>
+      <li>Windows代理客户端套件</li>
+    </ul>
+    <h1 class="page-title">Windows客户端安装与排障手册：驱动签名校验、防火墙放行与UWP回环修复</h1>
+    <div class="page-meta">
+      <span class="tag">专线测评与系统排障工坊视角</span>
+      <span>适用环境：Windows 10 / Windows 11 (x64 &amp; ARM64)</span>
+      <span>文档标准：分步实操 + 界面图解 + 排障核查</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="callout callout-info">
+      <strong>导读与环境适配说明</strong>
+      围绕安装部署零报错、系统权限合规配置、防IP/DNS泄漏加固及疑难断流自检，本工坊手册提供图文拆解与闭环排障方案。 在开始安装前，建议先准备好有效的远程策略订阅凭据，或前往 <a href="../network-test.html">在线网络检测工具</a> 了解当前宽带与DNS基础连通状态。
+    </div>
+
+    <h2 id="overview">一、平台架构概览与软件选型说明</h2>
+    <p>Windows桌面平台是目前代理生态最丰富、内核性能释放最彻底的终端环境。主流方案以基于Mihomo内核的现代化图形客户端（如Clash Verge Rev）以及支持Xray/Sing-box双核心切换的V2rayN为代表。相比传统单通道连接器，现代Windows客户端支持图形化策略组延迟测速、进程级精准路由（Process-Name匹配）、混合端口监听（HTTP与SOCKS5合一）以及基于Wintun驱动的三层虚拟网卡接管。</p>
+    <p>在Windows网络架构下，普通浏览器（Edge、Chrome、Firefox）默认遵循WinINet或系统Internet选项中的代理端口配置，只需开启「系统代理」开关即可完成分流；而PowerShell终端、Git命令行、Docker桌面端、在线游戏启动器以及微软商店UWP应用往往绕过系统代理接口直连网卡。因此，掌握系统代理与TUN虚拟网卡两种工作模式的切换时机，是发挥Windows端千兆专线潜力的关键所在。</p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>评估维度</th><th>技术规格与运行参数说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>核心软件方案</strong></td><td>Windows代理客户端套件（Clash Verge Rev / V2rayN）</td></tr>
+          <tr><td><strong>兼容系统版本</strong></td><td>Windows 10 / Windows 11 (x64 &amp; ARM64)</td></tr>
+          <tr><td><strong>支持代理协议</strong></td><td>Trojan / VLESS-XTLS-Reality / VMess-AEAD / Shadowsocks / Hysteria2 / TUIC</td></tr>
+          <tr><td><strong>分流引擎特性</strong></td><td>支持远程订阅自动同步、Rule规则分流、GeoIP/GeoSite本地直连与Fake-IP防污染解析</td></tr>
+          <tr><td><strong>推荐订阅配套</strong></td><td>原生兼容飞鸟vpn全专线智能分组订阅（自动下发港日新美IEPL/IPLC高可用策略）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin:1.6rem 0;border-color:var(--accent);">
+      <div class="card-meta"><span class="badge">官方入口与订阅获取</span><span>安全直达 · 多终端通用</span></div>
+      <h3 class="card-title">获取客户端安装包与飞鸟vpn专属高速订阅</h3>
+      <p class="card-body">客户端程序本身仅作为开源本地分流调度器运行，需导入高速专线节点订阅方可建立跨境加速通道。注册登录飞鸟vpn官方控制台后，不仅可在面板「使用文档 / 客户端下载」栏目获取经过哈希校验的各平台纯净安装包镜像，还能一键同步预置好流媒体与AI分流策略的专属订阅链接。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary">前往飞鸟vpn控制台获取客户端与订阅</a>
+        <a href="./index.html" class="btn btn-secondary">切换其他系统平台客户端</a>
+        <a href="../wiki/index.html" class="btn btn-outline">查阅协议与专线百科</a>
+      </div>
+    </div>
+
+    <h2 id="install-steps">二、分步安装与订阅导入完整教程</h2>
+    <p>请严格按照以下六个标准化步骤依次操作。绝大多数初次连接异常均源于跳过了权限授予、选错了系统芯片架构或忘记将出站模式设定为规则分流：</p>
+    <ol class="step-list">
+      <li class="step-item"><strong>核对系统架构并获取干净安装包</strong><p>打开Windows设置中的「系统 -&gt; 系统信息」，确认处理器为64位（x64）或ARM64架构。优先选择带有完整安装向导的Setup版本或免安装Portable压缩包，解压路径请务必使用纯英文目录（例如 D:\Tools\ProxyClient），避免中文字符或空格引发内核加载配置文件失败。</p></li>
+<li class="step-item"><strong>安装WebView2运行时与虚拟网卡驱动</strong><p>现代化轻量界面依赖微软自带的Edge WebView2组件（Win11已内置）。首次以管理员身份启动客户端并开启服务模式（Service Mode）时，程序会自动注册系统级后台守护服务，使后续开启TUN虚拟网卡无需每次弹出UAC管理员授权窗口。</p></li>
+<li class="step-item"><strong>从飞鸟vpn控制台复制专属聚合订阅地址</strong><p>登录飞鸟vpn用户面板，在「一键订阅」区域点击复制通用订阅URL（或直接选择一键导入Clash客户端协议头）。请勿在记事本中手动截断订阅参数，以免丢失流媒体分组与流量剩余信息展示头。</p></li>
+<li class="step-item"><strong>配置订阅拉取参数与自动更新周期</strong><p>进入客户端左侧「订阅 / Profiles」管理页，将订阅链接粘贴至顶部输入框，设置User-Agent为 clash.meta 并勾选「每720分钟自动后台更新」。点击导入后，解析器会自动下载节点池、区域策略组及远程GeoSite分流规则集。</p></li>
+<li class="step-item"><strong>选择Rule规则分流模式并开启系统代理</strong><p>切换至「代理 / Proxies」面板，顶部模式务必勾选「规则（Rule）」而非全局（Global），确保国内网站走本地宽带直连。随后返回主设置页打开「系统代理」总开关，任务栏托盘图标变色即代表本地混合监听端口（默认7897或7890）已成功接管流量。</p></li>
+<li class="step-item"><strong>按需激活TUN模式接管终端与全盘应用</strong><p>若你需要加速终端开发工具、海外桌面客户端或跨服游戏，请在设置中启用「TUN模式」，堆栈类型推荐选择 GVisor 或 Mixed，并开启自动路由（Auto-Route）与严格路由（Strict-Route），即可实现零死角透明分流。</p></li>
+    </ol>
+
+    <h2 id="screenshots">三、客户端核心界面截图说明与参数图解</h2>
+    <p>为帮助你在实际操作中快速核对各项关键开关是否处于正确状态，下方提供标准化的客户端主控视图与策略路由结构注解示意。请重点对照「运行分流模式」「本地监听端口」以及「DNS防污染状态」三项指标：</p>
+
+    <div class="ui-mockup" role="region" aria-label="Windows桌面客户端 · 订阅导入与服务状态主面板示意图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>Windows桌面客户端 · 订阅导入与服务状态主面板示意图</span>
+        <span>UI-VIEW 01</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">运行状态栏</th><td><code>内核引擎：Mihomo (Meta) Core  |  混合监听端口：127.0.0.1:7897  |  内存占用：38.4 MB</code></td></tr>
+<tr><th style="width:28%;">流量接管开关</th><td><code>[已开启] 系统代理 (System Proxy)    [按需开启] TUN虚拟网卡模式 (Service已就绪)</code></td></tr>
+<tr><th style="width:28%;">当前活动配置</th><td><code>飞鸟vpn-IEPL全专线智能分流订阅  |  已用：42.6 GB / 300 GB  |  状态：同步成功</code></td></tr>
+<tr><th style="width:28%;">运行分流模式</th><td><code>( ) 直连 Direct    (●) 规则分流 Rule [推荐]    ( ) 全局代理 Global</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p>完成基础连接后，进一步检查策略分组面板与底层路由逻辑，确保国内日常办公流量与海外加速流量各行其道、互不干扰：</p>
+
+    <div class="ui-mockup" role="region" aria-label="策略组节点测速与区域智能选路面板示意图">
+      <div class="mockup-bar">
+        <span class="mockup-dots"><i></i><i></i><i></i></span>
+        <span>策略组节点测速与区域智能选路面板示意图</span>
+        <span>UI-VIEW 02</span>
+      </div>
+      <div class="mockup-body">
+        <div class="table-wrap" style="margin:0;">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:28%;">🚀 节点总控选择</th><td>当前选中：[自动容灾高速组]  -&gt;  深港IEPL-01 (24ms) | 沪日专线-02 (41ms) | 新加坡BGP-01 (56ms)</td></tr>
+<tr><th style="width:28%;">🎬 流媒体解锁组</th><td>Netflix / Disney+ 独立路由  -&gt;  香港原生解锁-03 (26ms) | 台湾原生-01 (38ms)</td></tr>
+<tr><th style="width:28%;">🤖 AI生产力专线</th><td>ChatGPT / Claude 固定洁净出口  -&gt;  日本东京原生-AI专用 (43ms) | 美西圣何塞GIA (132ms)</td></tr>
+<tr><th style="width:28%;">🏠 国内流量直连</th><td>GeoIP-CN / 国内银行政务域名  -&gt;  DIRECT 本地物理网卡零延迟直出</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="pro-tips">四、进阶使用技巧与性能优化建议</h2>
+    <p>很多用户遇到连接成功但网页打不开或流媒体提示代理，往往并非专线本身故障，而是旧版客户端残留的系统代理注册表、浏览器安全DNS抢答或本地IPv6旁路泄漏所致。按照本页排障清单逐项核对即可根除隐患。 结合该客户端的底层运行机制，我们还总结了以下四条高价值实战调优经验：</p>
+    <ul>
+      <li>解决微软商店或UWP应用开启代理后断网：使用客户端内置的「UWP回环解除工具（EnableLoopback）」，勾选Microsoft Store与系统组件并保存豁免即可立即恢复联网。</li>
+<li>防止关机重启后浏览器无法打开国内网页：养成退出电脑前正常关闭客户端或开启「开机自启并静默最小化」的习惯，避免Windows注册表ProxyEnable残留指向未启动的本地端口。</li>
+<li>千兆宽带跑满测速技巧：在客户端内核高级设置中开启「统一延迟计算（Unified Delay）」与「TCP并发（TCP Concurrent）」，并关闭杀毒软件对本地回环流量的HTTPS扫描拦截。</li>
+<li>局域网共享给手机或主机：打开「允许局域网连接（Allow LAN）」，防火墙放行入站端口后，同一Wi-Fi下的PS5、Switch或Apple TV将网关/HTTP代理指向电脑内网IP即可共享专线。</li>
+    </ul>
+
+    <h2 id="client-faq">五、常见问题排查（FAQ）</h2>
+    <p>如果在安装部署或日常切换节点过程中遇到报错提示，可优先展开下方高频问答逐一对照解决，更多通用网络疑难亦可查阅 <a href="../faq.html">全站常见问题中心</a>：</p>
+    <div class="faq-list">
+      <div class="faq-item">
+          <button class="faq-question" type="button">Windows提示防火墙拦截内核程序时该如何选择？</button>
+          <div class="faq-answer"><p>首次启动或切换内核时，Windows Defender防火墙会弹出网络访问提示，请务必同时勾选「专用网络」与「公用网络」并点击允许访问，否则本地端口与局域网共享将被阻断。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">导入订阅时报错 Network Error 或 Timeout 怎么办？</button>
+          <div class="faq-answer"><p>首先检查客户端自身是否残留了失效的代理端口导致「套娃死循环」——请先关闭系统代理开关，将订阅下载方式设为直连（Direct）重试；若本地运营商屏蔽了订阅域名，可在飞鸟vpn后台切换备用订阅域名链接。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">Windows开启TUN模式后虚拟网卡创建失败如何处理？</button>
+          <div class="faq-answer"><p>通常是未安装后台Service服务或第三方安全卫士拦截了Wintun驱动注册。请在客户端设置中点击「重装服务模式」并以管理员权限重启软件即可恢复。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">为什么测试节点都有绿色延迟数字，浏览器却依然打不开海外网页？</button>
+          <div class="faq-answer"><p>请检查浏览器是否安装了SwitchyOmega等代理扩展并处于错误的固定配置状态；将其切换为「系统代理」后即可恢复由客户端统一分流。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">玩外服联机游戏时应该开系统代理还是TUN模式？</button>
+          <div class="faq-answer"><p>绝大多数独立客户端游戏不读取系统HTTP代理且依赖UDP数据包传输，必须开启TUN虚拟网卡模式并选择标注支持UDP转发的低延迟IPLC/IEPL节点。</p></div>
+        </div>
+<div class="faq-item">
+          <button class="faq-question" type="button">Windows睡眠唤醒后偶尔出现节点断流如何快速恢复？</button>
+          <div class="faq-answer"><p>电脑休眠会导致TCP长连接会话失效，在客户端设置中开启「网络变化自动重置连接」或点击面板上的「断开全部活动连接」按钮，1秒内即可重新握手恢复。</p></div>
+        </div>
+    </div>
+
+    <h2 id="related-reading">六、相关深度教程与评测文章推荐</h2>
+    <p>掌握客户端基础安装只是第一步，若希望深入理解专线抗丢包原理、解锁全区超清流媒体或优化AI工具长连接体验，推荐继续阅读以下专题文章：</p>
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="../articles/how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="../articles/how-to-choose-reliable-airport.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Clash配置教程</span></div>
+          <h3 class="card-title"><a href="../articles/clash-profile-subconverter-mastery.html">Clash订阅转换与远程配置教程：自定义分组策略、注入个人直连规则且不被更新覆盖</a></h3>
+          <div class="card-footer"><a href="../articles/clash-profile-subconverter-mastery.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">节点选择指南</span></div>
+          <h3 class="card-title"><a href="../articles/smart-node-selection-by-use-case.html">按场景精准匹配节点选择指南：网页浏览、4K观影、AI对话与外贸运营的最佳地区矩阵</a></h3>
+          <div class="card-footer"><a href="../articles/smart-node-selection-by-use-case.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">Disney+解锁</span></div>
+          <h3 class="card-title"><a href="../articles/disney-plus-multi-audio-subtitles-unlock.html">Disney+原生流媒体解锁进阶：匹配最佳语言字幕区与高帧率杜比视界播放的网络配置</a></h3>
+          <div class="card-footer"><a href="../articles/disney-plus-multi-audio-subtitles-unlock.html">阅读深度长文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">代理协议介绍</span></div>
+          <h3 class="card-title"><a href="../articles/lightweight-vs-heavy-proxy-protocols.html">主流代理协议横向评测：在弱网丢包、高带宽吞吐与移动省电三个维度谁才是综合优解</a></h3>
+          <div class="card-footer"><a href="../articles/lightweight-vs-heavy-proxy-protocols.html">阅读深度长文 →</a></div>
+        </div>
+    </div>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本页章节目录</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">全平台客户端矩阵</div>
+      <ul class="toc-list">
+        <li><a href="./android.html">Android移动端客户端指南</a></li>
+<li><a href="./macos.html">macOS桌面客户端指南</a></li>
+<li><a href="./ios.html">iOS / iPadOS客户端方案指南</a></li>
+<li><a href="./clash.html">Clash跨平台规则分流客户端体系指南</a></li>
+<li><a href="./clash-meta.html">Clash Meta (Mihomo) 新一代开源代理内核指南</a></li>
+<li><a href="./shadowrocket.html">Shadowrocket指南</a></li>
+<li><a href="./v2rayn.html">V2rayN指南</a></li>
+<li><a href="./sing-box.html">Sing-box 全平台通用下一代代理内核与官方客户端指南</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">网络诊断与专线支持</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">不确定当前网络是否屏蔽了跨境端口或存在DNS抢答？先跑一次六维浏览器连通性自检。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">启动在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">获取飞鸟vpn高速订阅</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

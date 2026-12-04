@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复 - 飞鸟vpn节点百科</title>
+  <meta name="description" content="对比小体积Ping秒通与大体积网页图片卡死的反常场景，深入图解PPPoE拨号叠加加密隧道引发的PMTU黑洞原理，手把手通过MTU探测与MSS钳制根治疑难卡顿。">
+  <meta name="keywords" content="网页打开一半卡住,MTU黑洞排查,TCP-MSS钳制原理,隧道封装头部开销,疑难卡顿根治">
+  <link rel="canonical" href="https://ifeiniao.xyz/articles/mtu-mss-clamping-tcp-optimization.html">
+  <link rel="icon" href="../assets/img/favicon.png?v=20261204-blue-logo" type="image/png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="飞鸟vpn RSS" href="../rss.xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261204-purple">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复", "description": "对比小体积Ping秒通与大体积网页图片卡死的反常场景，深入图解PPPoE拨号叠加加密隧道引发的PMTU黑洞原理，手把手通过MTU探测与MSS钳制根治疑难卡顿。", "keywords": "网页打开一半卡住,MTU黑洞排查,TCP-MSS钳制原理,隧道封装头部开销,疑难卡顿根治", "articleSection": "网络加速知识", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ifeiniao.xyz/articles/mtu-mss-clamping-tcp-optimization.html"}, "author": {"@type": "Organization", "name": "飞鸟vpn · 飞鸟vpn节点百科"}, "publisher": {"@type": "Organization", "name": "飞鸟vpn", "logo": {"@type": "ImageObject", "url": "https://ifeiniao.xyz/assets/img/favicon.png?v=20261204-blue-logo"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://ifeiniao.xyz/index.html"}, {"@type": "ListItem", "position": 2, "name": "推荐资讯中心", "item": "https://ifeiniao.xyz/articles/index.html"}, {"@type": "ListItem", "position": 3, "name": "跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复", "item": "https://ifeiniao.xyz/articles/mtu-mss-clamping-tcp-optimization.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "如果我没开TUN模式，只开了普通的HTTP/SOCKS系统代理，会有MTU黑洞问题吗？", "acceptedAnswer": {"@type": "Answer", "text": "通常不会！因为系统代理工作在七层应用层套接字，直接复用操作系统物理网卡早已跟光猫协商好的标准TCP流，不存在三层虚拟网卡二次IP包头叠加超标问题。"}}, {"@type": "Question", "name": "手机4G/5G蜂窝移动网络的真实MTU一般是多少？", "acceptedAnswer": {"@type": "Answer", "text": "国内三大运营商5G基站PDU会话的MTU通常在 `1400 ~ 1440` 字节左右，因此移动端Sing-box或Shadowrocket保持1400~1420左右的隧道MTU与5G基站契合度最高！"}}, {"@type": "Question", "name": "光猫改桥接（路由器PPPoE拨号）比光猫路由模式更容易处理MTU吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的！用性能更好的主路由器执行PPPoE拨号并勾选防火墙「WAN口MSS钳制」，能彻底避免劣质光猫路由模块处理分片包丢包的问题。"}}, {"@type": "Question", "name": "怎么一眼确认网页卡半截确实是MTU引起的而不是DNS问题？", "acceptedAnswer": {"@type": "Answer", "text": "DNS出问题时连网页标题都不会出来（直接报 `DNS_PROBE_FINISHED`）；而 **网页标题和favicon小图标已经刷出来了、卡在正文白屏转圈**，说明DNS和TCP握手早就通了，卡在了后续1400+字节大包传输上——正是标准MTU黑洞特征！"}}]}</script>
+<meta name="theme-color" content="#7028df">
+</head>
+<body>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>飞鸟vpn · 跨境网络加速知识库与代理工具导航中心</span>
+    <div class="topbar-links">
+      <a href="../network-test.html">网络连通性检测</a>
+      <a href="../wiki/index.html">机场百科中心</a>
+      <a href="../sitemap.html">网站地图</a>
+    </div>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container nav-container">
+    <a href="../index.html" class="brand-logo">
+      <span class="brand-mark"><img src="../assets/img/logo.png?v=20261204-blue-logo" alt="" width="34" height="34"></span>
+      <span>飞鸟vpn</span>
+      <span class="brand-sub">飞鸟节点百科与排障工坊 · 专线网络评测及客户端手册</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="../index.html#recommend">机场推荐</a></li>
+        <li><a href="../downloads/clash.html">Clash教程</a></li>
+        <li><a href="../downloads/shadowrocket.html">Shadowrocket教程</a></li>
+        <li><a href="../downloads/index.html">客户端下载</a></li>
+        <li><a href="../articles/index.html" class="active">推荐资讯</a></li>
+        <li><a href="../faq.html">常见问题</a></li>
+        <li><a href="../about.html">关于我们</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <ul class="breadcrumbs">
+      <li><a href="../index.html">返回首页</a></li>
+      <li><a href="./index.html">推荐资讯中心</a></li>
+      <li><a href="./index.html?cat=网络加速知识">返回分类：网络加速知识</a></li>
+    </ul>
+    <h1 class="page-title">跨境网络加速进阶知识：为什么部分海外网站打开半截卡住？详解MTU黑洞与MSS钳制修复</h1>
+    <div class="page-meta">
+      <span class="tag">网络加速知识</span>
+      <span>专题编号：#19</span>
+      <span>关联词：网页打开一半卡住 · MTU黑洞排查 · TCP-MSS钳制原理 · 隧道封装头部开销 · 疑难卡顿根治</span>
+    </div>
+  </div>
+</section>
+
+<main class="container doc-layout">
+  <article class="prose">
+    <div class="lead-intro">
+      <p>对比两个让人百思不得其解的诡异现象：在终端测试代理节点204空包延迟只有25ms，用手机纯文字聊天也秒发秒收；可一旦在浏览器点开内容丰富的GitHub主页、上传一封带附件的邮件或是打开SSH执行 `ls -la` 打印长目录列表时，画面刷出标题栏半截就彻底僵死不动了！这种「小包秒飞、大包必死」的经典灵异症状，在资深网络排障工程师眼中只有一个名字——**PMTU（路径最大传输单元）分片黑洞**！</p>
+    </div>
+
+    <section class="module-section" data-module="FAQ">
+  <h2 id="mod-1">高频疑问精讲：关于网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复的进阶实操问答</h2>
+  <p>围绕「网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复」在实际跨终端落地时最常遇到的细节边界，以下整理了四组针对性技术解答：</p>
+<div class="faq-list" style="margin-top:1rem;">
+<div class="faq-item"><button class="faq-question" type="button">如果我没开TUN模式，只开了普通的HTTP/SOCKS系统代理，会有MTU黑洞问题吗？</button><div class="faq-answer"><p>通常不会！因为系统代理工作在七层应用层套接字，直接复用操作系统物理网卡早已跟光猫协商好的标准TCP流，不存在三层虚拟网卡二次IP包头叠加超标问题。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">手机4G/5G蜂窝移动网络的真实MTU一般是多少？</button><div class="faq-answer"><p>国内三大运营商5G基站PDU会话的MTU通常在 `1400 ~ 1440` 字节左右，因此移动端Sing-box或Shadowrocket保持1400~1420左右的隧道MTU与5G基站契合度最高！</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">光猫改桥接（路由器PPPoE拨号）比光猫路由模式更容易处理MTU吗？</button><div class="faq-answer"><p>是的！用性能更好的主路由器执行PPPoE拨号并勾选防火墙「WAN口MSS钳制」，能彻底避免劣质光猫路由模块处理分片包丢包的问题。</p></div></div>
+<div class="faq-item"><button class="faq-question" type="button">怎么一眼确认网页卡半截确实是MTU引起的而不是DNS问题？</button><div class="faq-answer"><p>DNS出问题时连网页标题都不会出来（直接报 `DNS_PROBE_FINISHED`）；而 **网页标题和favicon小图标已经刷出来了、卡在正文白屏转圈**，说明DNS和TCP握手早就通了，卡在了后续1400+字节大包传输上——正是标准MTU黑洞特征！</p></div></div>
+</div>
+</section>
+<section class="module-section" data-module="COMPARISON">
+  <h2 id="mod-2">多维横向对比：网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复主流技术方案优劣势与适用矩阵</h2>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>TUN MTU 设定档位</th><th>分片黑洞风险</th><th>协议头部有效载荷比</th><th>推荐适用宽带环境</th></tr></thead><tbody><tr><td>1400 ~ 1420 [黄金甜点]</td><td>0%（免疫多层PPPoE与隧道）</td><td>高达 ~95%（吞吐无损）</td><td>★★★★★ 全国家庭PPPoE光纤与移动5G通用</td></tr>
+<tr><td>1360 ~ 1380 [极限兼容]</td><td>0%（穿透严苛二次封装网）</td><td>约 ~93%</td><td>校园网二次拨号、叠加企业内网VPN场景</td></tr>
+<tr><td>1500 (以太网默认满值)</td><td>中等（PPPoE 1492下易卡大包）</td><td>97%</td><td>仅纯DHCP专线入户且开启MSS钳制时可用</td></tr>
+<tr><td>9000 (实验性巨型帧)</td><td>偏高（依赖特定网卡栈卸载）</td><td>局部略高但兼容性极挑剔</td><td>★★☆☆☆ 普通用户排障时建议改回1420</td></tr></tbody></table></div><p>遇到「能Ping通、能搜字、唯独打不开大图网页或SSH卡死」时，把MTU改成1420往往能收获奇迹般的秒修效果。</p>
+</section>
+<section class="module-section" data-module="WHY">
+  <h2 id="mod-3">为何网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复会直接决定跨境网络的实际体验？</h2>
+  <p>标准以太网帧的最大净荷（MTU）是 `1500` 字节，但中国99%的家庭光纤宽带采用 **PPPoE拨号上网**——运营商会在最外层先扣掉8个字节的PPPoE包头，使你家宽带的真实物理上限缩水成了 **`1492` 字节**（部分叠加强制IPv6 DS-Lite或VXLAN的校园/城中村宽带甚至只有1460字节）！</p><p>此时你又在电脑或软路由上开启了TUN虚拟网卡加密隧道，外层再套上TLS头部与隧道封装头。如果虚拟网卡还傻傻按1500字节往外塞满载大包，总长度瞬间突破1492红线被光猫当场丢弃；偏偏沿途某台路由器又屏蔽了通知发件人缩减包大小的ICMP报错包（Frag Needed），双方就陷入了死等重传的「MTU黑洞」！</p><p>若在未厘清上述底层矛盾前盲目更换订阅或堆砌规则，往往只会事倍功半。建议读者可同步结合 <a href="./webrtc-ipv6-leak-prevention-guide.html">跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</a> 中的链路分析框架，从源头识别瓶颈归属。</p>
+</section>
+<section class="module-section" data-module="EXAMPLE">
+  <h2 id="mod-4">真实配置范例：可直接复用的网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复代码片段与参数注释</h2>
+  <p>下方演示Windows与macOS实测自家宽带真实物理MTU的终端命令，以及软路由iptables/nftables标准MSS钳制写法：</p><pre><code># 1. [Windows CMD] 探测物理宽带是否支持 1492 标准 PPPoE MTU (1464数据 + 28包头 = 1492)：
+ping -f -l 1464 223.5.5.5
+# 若显示来自 223.5.5.5 的回复 -&gt; 正常！若报“需要拆分数据包” -&gt; 继续调小 1464 直至通畅
+
+# 2. [macOS 终端] 等效禁止分片探测命令：
+ping -D -s 1464 223.5.5.5
+
+# 3. Clash Meta / Sing-box TUN 黄金防黑洞安全参数（通吃全国 PPPoE 与校园网）：
+# Clash YAML:   tun: { enable: true, stack: mixed, mtu: 1420 }
+# Sing-box JSON: &quot;inbounds&quot;: [{ &quot;type&quot;: &quot;tun&quot;, &quot;mtu&quot;: 1420, &quot;auto_route&quot;: true }]</code></pre><p>`mtu: 1420` 相比1500仅仅多出了约5%的包头帧频次（现代CPU连0.1%算力都不到），却能100%免疫全中国所有PPPoE拨号、多层光猫路由与加密隧道叠加分片黑洞！ 若需在另一终端同步类似逻辑，亦可参考 <a href="../downloads/v2rayn.html">V2rayN双核心配置手册</a> 中的跨平台适配说明。</p>
+</section>
+<section class="module-section" data-module="WHAT">
+  <h2 id="mod-5">核心概念界定：到底什么是网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复及其技术边界</h2>
+  <p>理清两个成对出现的网络核心参数：**MTU（Maximum Transmission Unit，最大传输单元）** 管的是整个三层IP包（含IP头20字节+TCP头20字节+数据正文）不能超过多少字节；</p><p>而 **MSS（Maximum Segment Size，最大TCP分段大小）** 管的则是四层TCP握手时双方商定「纯数据正文单次最多塞多少字节」（标准换算公式：`MSS = MTU - 40`）。所谓的 **TCP-MSS钳制（MSS Clamping）**，就是在三次握手第一帧SYN包经过网关时自动把MSS上限改小，从源头杜绝超标大包诞生！</p><p>如需查阅更多底层传输术语与专线等级定义，可随时翻阅本站 <a href="../wiki/index.html">机场百科中心</a> 获取标准化参数释义。</p>
+</section>
+<section class="module-section" data-module="MISTAKE">
+  <h2 id="mod-6">高频误区排雷：配置网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复时最容易踩中的三个隐形陷阱</h2>
+  <p>在日常技术工单与社区排障统计中，超过七成的异常并非远端专线故障，而是本地配置踩中了以下典型误区：</p><ul><li><strong>盲目迷信桌面客户端填 `mtu: 9000` 巨型帧（Jumbo Frame）能加速</strong>：除非从网卡驱动到纯内网万兆交换机全链路开启巨型帧且处理好了内核GSO分段卸载，否则在普通PPPoE家宽与软路由转发链路上硬填9000极易诱发分片丢包黑洞，稳扎稳打填 `1420` 最省心！</li>
+<li><strong>路由器防火墙一刀切禁用了所有ICMP协议报文</strong>：千万别在主路由防火墙把ICMP协议全部Drop掉！IPv4的路径MTU自动发现（PMTUD）和IPv6的底层邻居发现全靠ICMP传信，禁掉ICMP等于亲手制造黑洞！</li>
+<li><strong>把MTU改成了荒谬的 `500` 导致下载速度腰斩</strong>：过犹不及，MTU绝不应低于1280（IPv6法定下限），1380~1460才是科学区间。</li></ul><div class="callout callout-warn"><strong>排错避坑提醒</strong>遇到疑难报错时切忌同时改动十几个开关，建议对照 <a href="../faq.html">常见问题中心</a> 采用控制变量法逐一验证。</div>
+</section>
+<section class="module-section" data-module="NEXT STEP">
+  <h2 id="mod-7">下一步行动路线：验证网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复效果与跨设备协同建议</h2>
+  <p>立刻可执行的三十秒验证清单：①在CMD跑一行 `ping -f -l 1464 223.5.5.5` 摸清自家宽带底数；②检查客户端TUN设置若为9000或1500遇卡顿则改为 `1420`；③打开大型图文站体验一顺到底的畅快加载！</p><p>如果希望立即在预置好IEPL/IPLC高可用专线与纯净原生解锁出口的环境中验证本文方案，可前往 <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow">飞鸟vpn官方控制台</a> 获取自适应多端订阅，或通过 <a href="../downloads/index.html">客户端下载中心</a> 升级最新开源内核。</p>
+</section>
+<section class="module-section" data-module="SUMMARY">
+  <h2 id="mod-8">核心脉络复盘：网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复关键工程原则与调优要点总结</h2>
+  <p>纵观全文对网页打开半截卡住的MTU黑洞排查与TCP-MSS钳制修复的系统拆解，我们可以将核心工程结论归纳为以下三条长期准则：</p><ul><li>记住「小包通、大包死、网页刷半截」是路径MTU分片黑洞的头号典型指纹；</li>
+<li>学会用 `ping -f -l` 实测家庭PPPoE物理上限，将客户端TUN `mtu` 锁定在 `1400~1420` 安全甜点；</li>
+<li>软路由网关必勾防火墙「MSS钳制」并保留正常ICMP分片协商报文通行。</li></ul><p>将上述原则与 <a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a> 结合应用，能够让你的跨境网络架构兼具低延迟响应与长周期免维护特性。</p>
+</section>
+
+    
+
+    <div class="callout callout-info" style="margin-top:2rem;">
+      <strong>站内延伸工具与客户端快捷导航</strong>
+      阅读完本篇专题后，你可以通过 <a href="../network-test.html">六维在线网络检测</a> 验证本地宽带DNS与UDP穿透状态，查阅 <a href="../wiki/index.html">机场百科中心</a> 核对协议术语，或直接进入 <a href="../downloads/android.html">Android分应用代理教程</a>、<a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a> 与 <a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a> 完成本地环境调优。
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+      <a href="../index.html" class="btn btn-secondary btn-sm">← 返回首页</a>
+      <a href="./index.html?cat=网络加速知识" class="btn btn-outline btn-sm">返回「网络加速知识」分类页</a>
+      <a href="../downloads/index.html" class="btn btn-outline btn-sm">客户端下载中心</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm">体验飞鸟vpn高速专线</a>
+    </div>
+
+    <nav class="prev-next-nav" aria-label="上下篇导航">
+      <a href="./ai-image-video-generation-network-tips.html" class="prev-next-card">
+        <span>← 上一篇专题</span>
+        <strong>Midjourney、Sora与云端AI创作工具网络优化：提升高清大图加载与长任务轮询稳定性</strong>
+      </a>
+      <a href="./systematic-network-troubleshooting-tree.html" class="prev-next-card">
+        <span>下一篇专题 →</span>
+        <strong>全平台网络连接异常排查决策树：从本地网卡、客户端日志到订阅服务器状态的闭环诊断</strong>
+      </a>
+    </nav>
+
+    <section style="margin-top:2.25rem;">
+      <h2 id="related-articles">相关深度文章推荐</h2>
+      <div class="grid-2" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-meta"><span class="tag">网络加速知识</span></div>
+          <h3 class="card-title"><a href="./webrtc-ipv6-leak-prevention-guide.html">跨境访问全方位防泄漏指南：封堵WebRTC真实内网暴露、IPv6旁路直连与本地DNS外泄</a></h3>
+          <div class="card-footer"><a href="./webrtc-ipv6-leak-prevention-guide.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场推荐</span></div>
+          <h3 class="card-title"><a href="./how-to-choose-reliable-airport.html">机场推荐全维度核查表：不看噱头看架构，五个硬核指标筛出真正耐用的专线服务</a></h3>
+          <div class="card-footer"><a href="./how-to-choose-reliable-airport.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场测评</span></div>
+          <h3 class="card-title"><a href="./objective-airport-testing-metrics.html">硬核机场测评指南：读懂延迟拓扑图、流媒体解锁矩阵与多线程下行曲线背后的门道</a></h3>
+          <div class="card-footer"><a href="./objective-airport-testing-metrics.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场避坑</span></div>
+          <h3 class="card-title"><a href="./avoid-airport-security-privacy-risks.html">机场避坑与数字安全：警惕免费节点嗅探、中间人证书劫持与不明来源修改版客户端</a></h3>
+          <div class="card-footer"><a href="./avoid-airport-security-privacy-risks.html">阅读全文 →</a></div>
+        </div>
+<div class="card">
+          <div class="card-meta"><span class="tag">机场稳定性</span></div>
+          <h3 class="card-title"><a href="./all-weather-airport-stability-secrets.html">特殊时期与流量高峰下的机场稳定性解析：多线BGP入口与专线冗余池是如何抗压的</a></h3>
+          <div class="card-footer"><a href="./all-weather-airport-stability-secrets.html">阅读全文 →</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <aside class="doc-sidebar">
+    <div class="toc-box">
+      <div class="toc-title">本文结构导航</div>
+      <ul class="toc-list" data-auto-toc></ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">配套客户端手册</div>
+      <ul class="toc-list">
+        <li><a href="../downloads/android.html">Android分应用代理教程</a></li>
+        <li><a href="../downloads/clash-meta.html">Clash Meta (Mihomo) 内核详解</a></li>
+        <li><a href="../downloads/sing-box.html">Sing-box全平台JSON实战</a></li>
+        <li><a href="../faq.html">常见问题30问排障库</a></li>
+      </ul>
+    </div>
+    <div class="toc-box">
+      <div class="toc-title">专线网络与自检</div>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.85rem;">飞鸟vpn采用多线BGP入口与IEPL/IPLC物理内网专线，原生支持全平台分流订阅与超清流媒体、AI工具稳定访问。</p>
+      <a href="../network-test.html" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:0.55rem;">运行在线网络检测</a>
+      <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-primary btn-sm" style="width:100%;">前往飞鸟vpn官方控制台</a>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">飞鸟vpn · 知识库与导航站</div>
+        <p style="font-size:0.88rem;line-height:1.7;margin-bottom:0.9rem;">专注于跨境网络传输原理、代理协议架构解析及多平台客户端配置实操的中文技术文档中心，提供客观选型参考与实时连通性诊断工具。</p>
+        <a href="https://cola.flyvaff.com/#/register/?code=ZUwI0gXX" target="_blank" rel="nofollow" class="btn btn-outline btn-sm">访问飞鸟vpn官方控制台</a>
+      </div>
+      <div>
+        <div class="footer-title">核心教程与百科</div>
+        <ul class="footer-links">
+          <li><a href="../wiki/index.html">机场百科中心</a></li>
+          <li><a href="../articles/index.html">推荐资讯中心</a></li>
+          <li><a href="../network-test.html">在线网络检测</a></li>
+          <li><a href="../faq.html">常见问题中心</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">全平台客户端指南</div>
+        <ul class="footer-links">
+          <li><a href="../downloads/windows.html">Windows客户端</a></li>
+          <li><a href="../downloads/macos.html">MacOS客户端</a></li>
+          <li><a href="../downloads/android.html">Android客户端</a></li>
+          <li><a href="../downloads/ios.html">iOS与Shadowrocket教程</a></li>
+          <li><a href="../downloads/clash-meta.html">Clash Meta教程</a></li>
+          <li><a href="../downloads/sing-box.html">Sing-box教程</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">站点信息与合规</div>
+        <ul class="footer-links">
+          <li><a href="../about.html">关于我们</a></li>
+          <li><a href="../terms.html">服务条款</a></li>
+          <li><a href="../privacy.html">隐私政策</a></li>
+          <li><a href="../sitemap.html">网站地图</a></li>
+          <li><a href="../rss.xml">RSS订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 飞鸟vpn 网络加速知识库与客户端导航中心 · 长期持续维护更新</span>
+      <span>架构标准：纯静态高性能无框架设计 · 移动端优先适配</span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

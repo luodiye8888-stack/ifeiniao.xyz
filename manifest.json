@@ -1,0 +1,18 @@
+{
+  "name": "飞鸟vpn · 节点百科与网络排障工坊",
+  "short_name": "飞鸟节点百科",
+  "description": "系统化拆解IPLC、IEPL与CN2 GIA专线原理，提供全平台客户端安装排错手册与防泄漏安全加固指南。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f0ff",
+  "theme_color": "#7028df",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/img/favicon.png?v=20261204-blue-logo",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
